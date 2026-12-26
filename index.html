@@ -2,14 +2,17 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LizaWallet</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
+      --app-height: 100dvh;
+      --tg-bottom-inset: 0px;
       --bg-base: #161026;
       --bg-grad-1: rgba(124, 77, 255, 0.34);
       --bg-grad-2: rgba(179, 136, 255, 0.16);
@@ -62,6 +65,8 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
+      height: var(--app-height, 100dvh);
       background: #090611;
       color: var(--text-primary);
       overflow: hidden;
@@ -69,8 +74,12 @@
 
     /* Desktop centered phone shell */
     .outer-stage {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
+      height: var(--app-height, 100dvh);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -89,6 +98,13 @@
       flex-direction: column;
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
       transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    @media (max-width: 499px) {
+      .app-shell {
+        max-height: none;
+        height: 100%;
+      }
     }
 
     @media (min-width: 500px) {
@@ -226,9 +242,12 @@
       position: relative;
       z-index: 10;
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       padding: 28px 18px 110px;
+      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(110px + max(env(safe-area-inset-bottom, 0px), var(--tg-bottom-inset, 0px)));
       scrollbar-width: none;
     }
     .main-viewport::-webkit-scrollbar { display: none; }
@@ -361,9 +380,19 @@
     .bottom-nav-wrap {
       position: absolute;
       bottom: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--tg-bottom-inset, 0px)));
       left: 16px;
       right: 16px;
       z-index: 30;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .bottom-nav {
@@ -377,6 +406,13 @@
       -webkit-backdrop-filter: blur(26px);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-highlight), 0 16px 36px rgba(0, 0, 0, 0.28);
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      isolation: isolate;
+      visibility: visible;
+      opacity: 1;
     }
 
     .nav-btn {
@@ -387,6 +423,8 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
+      min-height: 56px;
+      flex-shrink: 0;
       padding: 10px 6px;
       border-radius: 26px;
       color: var(--text-secondary);
@@ -1891,8 +1929,85 @@
       requestAnimationFrame(animateSnow);
     }
 
+    function syncTelegramViewport(shouldExpand) {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try {
+          tg.ready();
+          if (shouldExpand) tg.expand();
+        } catch (e) {}
+        const safeB = (tg.safeAreaInset && tg.safeAreaInset.bottom) || 0;
+        const contentB = (tg.contentSafeAreaInset && tg.contentSafeAreaInset.bottom) || 0;
+        const insetBottom = tg.isFullscreen ? (safeB + contentB) : contentB;
+        document.documentElement.style.setProperty('--tg-bottom-inset', insetBottom + 'px');
+      }
+
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      const isEditing = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+      const winH = window.innerHeight || 0;
+      const vvH = window.visualViewport ? window.visualViewport.height : 0;
+      const tgH = tg ? (isEditing ? (tg.viewportStableHeight || tg.viewportHeight || 0) : (tg.viewportHeight || tg.viewportStableHeight || 0)) : 0;
+
+      let h = winH;
+      if (!isEditing && vvH > 0 && (h === 0 || vvH < h)) h = vvH;
+      if (tgH > 0 && (h === 0 || tgH < h)) h = tgH;
+
+      if (h > 0) {
+        document.documentElement.style.setProperty('--app-height', Math.round(h) + 'px');
+      }
+
+      const navWrap = document.querySelector('.bottom-nav-wrap');
+      const nav = document.querySelector('.bottom-nav');
+      if (navWrap && nav) {
+        navWrap.style.display = 'block';
+        navWrap.style.visibility = 'visible';
+        navWrap.style.opacity = '1';
+        navWrap.style.transform = 'translate3d(0, 0, 0)';
+        nav.style.display = 'grid';
+        nav.style.visibility = 'visible';
+        nav.style.opacity = '1';
+        nav.style.transform = 'translate3d(0, 0, 0)';
+        void navWrap.offsetHeight;
+      }
+
+      if (typeof resizeSnow === 'function' && document.getElementById('snowCanvas')) {
+        resizeSnow();
+      }
+    }
+
+    syncTelegramViewport(true);
+    document.addEventListener('DOMContentLoaded', () => syncTelegramViewport(true));
+    window.addEventListener('resize', () => syncTelegramViewport(false));
+    window.addEventListener('orientationchange', () => setTimeout(() => syncTelegramViewport(false), 120));
+    window.addEventListener('pageshow', () => {
+      syncTelegramViewport(true);
+      setTimeout(() => syncTelegramViewport(false), 180);
+    });
+    window.addEventListener('focus', () => syncTelegramViewport(false));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncTelegramViewport(true);
+        setTimeout(() => syncTelegramViewport(false), 180);
+      }
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => syncTelegramViewport(false));
+    }
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.onEvent) {
+      try {
+        window.Telegram.WebApp.onEvent('viewportChanged', () => syncTelegramViewport(false));
+        window.Telegram.WebApp.onEvent('activated', () => {
+          syncTelegramViewport(true);
+          setTimeout(() => syncTelegramViewport(false), 180);
+        });
+        window.Telegram.WebApp.onEvent('safeAreaChanged', () => syncTelegramViewport(false));
+        window.Telegram.WebApp.onEvent('contentSafeAreaChanged', () => syncTelegramViewport(false));
+      } catch (e) {}
+    }
+
     window.addEventListener('resize', resizeSnow);
     window.onload = function () {
+      syncTelegramViewport(true);
       document.body.classList.toggle('festive-on', state.festive);
       document.body.classList.toggle('light-theme', state.lightTheme);
       document.getElementById('festiveToggle').classList.toggle('on', state.festive);
