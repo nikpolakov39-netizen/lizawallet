@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LizaWallet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #161026;
+      --bg-grad-1: rgba(124, 77, 255, 0.34);
+      --bg-grad-2: rgba(179, 136, 255, 0.16);
+      --bg-grad-3: rgba(74, 42, 130, 0.48);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.68);
+      --text-muted: rgba(255, 255, 255, 0.46);
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-bg-strong: rgba(34, 24, 56, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.24);
+      --pill-active-bg: rgba(186, 164, 232, 0.32);
+      --pill-active-border: rgba(255, 255, 255, 0.38);
+      --accent-purple: #9b6dff;
+      --btn-swap-bg: linear-gradient(135deg, rgba(168, 146, 212, 0.52), rgba(114, 88, 168, 0.48));
+      --btn-swap-text: #161026;
+      --toggle-off: rgba(255, 255, 255, 0.14);
+      --toggle-on: #5d9ec8;
+    }
+
+    body.light-theme {
+      --bg-base: #eee8f9;
+      --bg-grad-1: rgba(149, 117, 205, 0.34);
+      --bg-grad-2: rgba(210, 192, 248, 0.55);
+      --bg-grad-3: rgba(179, 157, 219, 0.32);
+      --text-primary: #1e1535;
+      --text-secondary: rgba(30, 21, 53, 0.72);
+      --text-muted: rgba(30, 21, 53, 0.50);
+      --glass-bg: rgba(255, 255, 255, 0.58);
+      --glass-bg-strong: rgba(246, 242, 255, 0.92);
+      --glass-border: rgba(102, 72, 168, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.85);
+      --pill-active-bg: rgba(124, 77, 255, 0.20);
+      --pill-active-border: rgba(124, 77, 255, 0.38);
+      --accent-purple: #7c4dff;
+      --btn-swap-bg: linear-gradient(135deg, #8b68e8, #6d48cc);
+      --btn-swap-text: #ffffff;
+      --toggle-off: rgba(30, 21, 53, 0.18);
+      --toggle-on: #5b8fc9;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #090611;
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    /* Desktop centered phone shell */
+    .outer-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, #1d1233 0%, #07050d 70%);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 932px;
+      background: var(--bg-base);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        height: min(100vh - 24px, 880px);
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    /* Flowing silk wave background */
+    .cosmic-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 15%, var(--bg-grad-1), transparent 65%),
+        radial-gradient(ellipse 70% 55% at 85% 35%, var(--bg-grad-2), transparent 65%),
+        radial-gradient(ellipse 90% 60% at 50% 95%, var(--bg-grad-3), transparent 70%);
+    }
+
+    .silk-wave {
+      position: absolute;
+      width: 160%;
+      height: 60%;
+      left: -30%;
+      border-radius: 45%;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(164, 124, 255, 0.14) 0%, rgba(45, 26, 84, 0.02) 60%, transparent 100%);
+      filter: blur(0.4px);
+    }
+
+    body.light-theme .silk-wave {
+      border-top-color: rgba(114, 72, 200, 0.2);
+      background: linear-gradient(180deg, rgba(155, 118, 240, 0.16) 0%, rgba(255, 255, 255, 0.05) 60%, transparent 100%);
+    }
+
+    .silk-wave.w1 { top: -18%; transform: rotate(-16deg); }
+    .silk-wave.w2 { top: 24%; left: -40%; transform: rotate(12deg); opacity: 0.7; }
+    .silk-wave.w3 { top: 64%; left: -20%; transform: rotate(-10deg); opacity: 0.85; }
+
+    /* Snow canvas */
+    #snowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.4s ease;
+    }
+
+    body:not(.festive-on) #snowCanvas,
+    body:not(.festive-on) .garland-wrap,
+    body:not(.festive-on) .snow-cap {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body:not(.festive-on) .garland-wrap {
+      transform: translateY(-24px);
+    }
+
+    /* Top Telegram Mini App header bar */
+    .tma-topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      background: rgba(6, 4, 12, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    body.light-theme .tma-topbar {
+      background: rgba(255, 255, 255, 0.72);
+      border-bottom-color: rgba(30, 21, 53, 0.08);
+    }
+
+    .tma-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .tma-circle-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Festive garland */
+    .garland-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .garland-wire {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .bulb {
+      animation: twinkle 2.4s infinite ease-in-out;
+    }
+    .bulb:nth-child(2n) { animation-delay: 0.6s; }
+    .bulb:nth-child(3n) { animation-delay: 1.2s; }
+    .bulb:nth-child(4n) { animation-delay: 1.8s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.95; filter: drop-shadow(0 0 5px currentColor); }
+      50% { opacity: 0.5; filter: drop-shadow(0 0 2px currentColor); }
+    }
+
+    /* Scrollable content viewport */
+    .main-viewport {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 28px 18px 110px;
+      scrollbar-width: none;
+    }
+    .main-viewport::-webkit-scrollbar { display: none; }
+
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.28s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glassmorphism components */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 32px rgba(0, 0, 0, 0.18);
+      border-radius: 26px;
+    }
+
+    /* Subtle white snow caps */
+    .snow-cap {
+      position: absolute;
+      top: -2px;
+      left: 16%;
+      right: 16%;
+      height: 7px;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.35s ease;
+      filter: drop-shadow(0 2px 3px rgba(200, 225, 255, 0.35));
+    }
+
+    .snow-cap.small {
+      left: 12%;
+      right: 12%;
+      height: 11px;
+      top: -3px;
+    }
+
+    .snow-cap.nav {
+      left: 6%;
+      right: 54%;
+      height: 8px;
+      top: -2px;
+    }
+
+    /* Mini card */
+    .mini-card {
+      width: 78px;
+      height: 48px;
+      border-radius: 10px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(235, 130, 255, 0.55), transparent 55%),
+        linear-gradient(135deg, #271a42 0%, #4b2b8a 52%, #19122e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    /* Orbit rings around balance */
+    .balance-hero {
+      position: relative;
+      padding: 58px 0 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .orbit-svg {
+      position: absolute;
+      inset: -6px -10px;
+      width: calc(100% + 20px);
+      height: calc(100% + 12px);
+      pointer-events: none;
+    }
+
+    .orbit-dot {
+      animation: pulseDot 2.8s infinite ease-in-out;
+    }
+    .orbit-dot.d2 { animation-delay: 1.4s; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.22); opacity: 0.65; }
+    }
+
+    /* Action buttons */
+    .action-tile {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, rgba(164, 140, 214, 0.44), rgba(112, 92, 158, 0.36));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px rgba(0, 0, 0, 0.22);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.2s ease;
+    }
+
+    .action-tile:active {
+      transform: scale(0.93);
+    }
+
+    body.light-theme .action-tile {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(206, 190, 245, 0.62));
+      border-color: rgba(114, 78, 190, 0.24);
+    }
+
+    /* Floating bottom nav bar */
+    .bottom-nav-wrap {
+      position: absolute;
+      bottom: 18px;
+      left: 16px;
+      right: 16px;
+      z-index: 30;
+    }
+
+    .bottom-nav {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 5px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 16px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .nav-btn {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 6px;
+      border-radius: 26px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.24s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--text-primary);
+      background: var(--pill-active-bg);
+      border-color: var(--pill-active-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Segmented control */
+    .segmented {
+      display: flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--glass-border);
+    }
+
+    body.light-theme .segmented {
+      background: rgba(110, 82, 175, 0.1);
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .seg-btn.active {
+      background: var(--pill-active-bg);
+      border-color: var(--pill-active-border);
+      color: var(--text-primary);
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--toggle-off);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: background 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .ios-switch.on {
+      background: var(--toggle-on);
+    }
+
+    .ios-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ios-switch.on::after {
+      transform: translateX(22px);
+    }
+
+    /* Modals & Sheets */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(12, 8, 22, 0.66);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .swap-sheet {
+      width: 100%;
+      border-radius: 30px;
+      padding: 20px 16px 22px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      animation: sheetUp 0.25s ease;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(20px) scale(0.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .swap-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 15px 15px 14px;
+    }
+
+    body.light-theme .swap-card {
+      background: rgba(124, 77, 255, 0.06);
+      border-color: rgba(124, 77, 255, 0.16);
+    }
+
+    .swap-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 32px;
+      font-weight: 600;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .swap-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .token-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px 7px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .swap-dir-btn {
+      position: relative;
+      z-index: 8;
+      width: 38px;
+      height: 38px;
+      margin: -14px auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(58, 42, 92, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text-primary);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .swap-dir-btn:active {
+      transform: rotate(180deg) scale(0.92);
+    }
+
+    .btn-primary-glass {
+      position: relative;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 999px;
+      background: var(--btn-swap-bg);
+      color: var(--btn-swap-text);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary-glass:active {
+      transform: scale(0.97);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(24, 18, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Dropdown inside swap token selector */
+    .token-menu {
+      position: absolute;
+      right: 14px;
+      top: 86px;
+      z-index: 30;
+      min-width: 148px;
+      border-radius: 18px;
+      padding: 6px;
+      background: rgba(30, 20, 52, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+      display: none;
+    }
+    body.light-theme .token-menu {
+      background: rgba(250, 248, 255, 0.98);
+      border-color: rgba(124, 77, 255, 0.22);
+    }
+    .token-menu.open { display: block; }
+    .token-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+    .token-menu-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body class="festive-on">
+  <div class="outer-stage">
+    <div class="app-shell" id="appShell">
+
+      <!-- Flowing Cosmic Background -->
+      <div class="cosmic-bg">
+        <div class="silk-wave w1"></div>
+        <div class="silk-wave w2"></div>
+        <div class="silk-wave w3"></div>
+      </div>
+
+      <!-- Snowfall Canvas -->
+      <canvas id="snowCanvas"></canvas>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast"></div>
+
+      <!-- Festive String Lights (Гирлянда) -->
+      <div class="garland-wrap" id="garlandWrap">
+        <svg class="garland-wire" viewBox="0 0 430 34" preserveAspectRatio="none">
+          <path d="M0,4 Q54,22 108,8 Q162,24 216,10 Q270,25 324,9 Q378,23 430,6" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+          <g class="bulb" style="color:#ffd180"><ellipse cx="22" cy="13" rx="3.2" ry="4.5" fill="#ffe0a6"/></g>
+          <g class="bulb" style="color:#ffab91"><ellipse cx="52" cy="17" rx="3.2" ry="4.5" fill="#ffccbc"/></g>
+          <g class="bulb" style="color:#80d8ff"><ellipse cx="82" cy="14" rx="3.2" ry="4.5" fill="#b3e5fc"/></g>
+          <g class="bulb" style="color:#ea80fc"><ellipse cx="114" cy="12" rx="3.2" ry="4.5" fill="#f3e5f5"/></g>
+          <g class="bulb" style="color:#ffd180"><ellipse cx="144" cy="18" rx="3.2" ry="4.5" fill="#ffe0b2"/></g>
+          <g class="bulb" style="color:#ff8a80"><ellipse cx="176" cy="16" rx="3.2" ry="4.5" fill="#ffcdd2"/></g>
+          <g class="bulb" style="color:#a7ffeb"><ellipse cx="208" cy="13" rx="3.2" ry="4.5" fill="#b9f6ca"/></g>
+          <g class="bulb" style="color:#82b1ff"><ellipse cx="240" cy="18" rx="3.2" ry="4.5" fill="#bbdefb"/></g>
+          <g class="bulb" style="color:#ffd180"><ellipse cx="272" cy="17" rx="3.2" ry="4.5" fill="#ffe0a6"/></g>
+          <g class="bulb" style="color:#ea80fc"><ellipse cx="304" cy="13" rx="3.2" ry="4.5" fill="#e1bee7"/></g>
+          <g class="bulb" style="color:#ffab91"><ellipse cx="336" cy="16" rx="3.2" ry="4.5" fill="#ffccbc"/></g>
+          <g class="bulb" style="color:#80d8ff"><ellipse cx="368" cy="18" rx="3.2" ry="4.5" fill="#b3e5fc"/></g>
+          <g class="bulb" style="color:#ffd180"><ellipse cx="400" cy="12" rx="3.2" ry="4.5" fill="#ffe0b2"/></g>
+        </svg>
+      </div>
+
+      <!-- Main Viewport -->
+      <main class="main-viewport">
+
+        <!-- Shared Brand Logo -->
+        <div class="flex items-center gap-2.5 mb-4 mt-1">
+          <svg width="34" height="36" viewBox="0 0 38 40" fill="none">
+            <rect x="2" y="2" width="12" height="30" rx="4" fill="#9c6bff"/>
+            <rect x="2" y="24" width="28" height="10" rx="4" fill="#8b5cf6"/>
+            <rect x="13" y="8" width="10" height="22" rx="3.5" fill="#c09bff" fill-opacity="0.85"/>
+          </svg>
+          <span class="text-[22px] font-bold tracking-tight">LizaWallet</span>
+        </div>
+
+        <!-- SCREEN 1: WALLET (Кошелёк) -->
+        <section id="screen-wallet" class="screen active">
+          <!-- Top User Pill & Mini Card -->
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <button onclick="openNickModal()" class="glass-card px-2 py-1.5 pr-3.5 rounded-full flex items-center gap-2.5 cursor-pointer active:scale-95 transition">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm" style="background: linear-gradient(135deg, #b388ff, #6d3fd1);" id="walletAvatarLetter">D</div>
+              <span class="text-[15px] font-medium" id="walletUsername">@dddsw</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+
+            <div class="mini-card" onclick="openModal('receiveModal')">
+              <div class="flex items-center justify-end gap-1">
+                <span class="w-1.5 h-1.5 rounded-sm bg-purple-400"></span>
+                <span class="text-[6.5px] font-semibold text-white/90">LizaWallet</span>
+              </div>
+              <div class="text-[8px] font-medium text-white/95 truncate" id="miniCardUsername">@dddsw</div>
+            </div>
+          </div>
+
+          <!-- Hero Balance with Orbital Rings -->
+          <div class="balance-hero">
+            <svg class="orbit-svg" viewBox="0 0 400 240" fill="none">
+              <ellipse cx="200" cy="122" rx="172" ry="74" transform="rotate(-14 200 122)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+              <ellipse cx="200" cy="126" rx="146" ry="62" transform="rotate(-11 200 126)" stroke="rgba(196,155,255,0.25)" stroke-width="1"/>
+              <g class="orbit-dot">
+                <circle cx="242" cy="48" r="10" fill="rgba(186,120,255,0.26)"/>
+                <circle cx="242" cy="48" r="3.2" fill="#f3e5ff"/>
+              </g>
+              <g class="orbit-dot d2">
+                <circle cx="176" cy="196" r="12" fill="rgba(176,105,255,0.32)"/>
+                <circle cx="176" cy="196" r="4" fill="#ffffff"/>
+              </g>
+            </svg>
+
+            <button onclick="toggleHideBalance()" class="flex items-center gap-2 text-[15px] mb-1 cursor-pointer" style="color: var(--text-secondary);">
+              <span data-i18n="balanceLabel">Баланс LizaWallet</span>
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+
+            <div class="text-[52px] font-bold tracking-tight leading-none" id="heroBalance">$0,00</div>
+          </div>
+
+          <!-- 3 Action Buttons -->
+          <div class="grid grid-cols-3 gap-4 max-w-[330px] mx-auto mt-2">
+            <div class="flex flex-col items-center gap-2.5">
+              <button class="action-tile" onclick="openModal('sendModal')">
+                <svg class="snow-cap small" viewBox="0 0 60 12" preserveAspectRatio="none">
+                  <path d="M2,10 Q14,0 26,6 Q38,1 48,7 Q54,5 58,10 Z" fill="#eaf3ff"/>
+                </svg>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5M5 12l7-7 7 7"/>
+                </svg>
+              </button>
+              <span class="text-[14px] font-medium" data-i18n="send">Отправить</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2.5">
+              <button class="action-tile" onclick="openModal('receiveModal')">
+                <svg class="snow-cap small" viewBox="0 0 60 12" preserveAspectRatio="none">
+                  <path d="M2,10 Q16,1 30,6 Q44,0 58,10 Z" fill="#eaf3ff"/>
+                </svg>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M19 12l-7 7-7-7"/>
+                </svg>
+              </button>
+              <span class="text-[14px] font-medium" data-i18n="receive">Получить</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2.5">
+              <button class="action-tile" onclick="openSwapModal()">
+                <svg class="snow-cap small" viewBox="0 0 60 12" preserveAspectRatio="none">
+                  <path d="M2,10 Q12,2 24,7 Q38,0 50,6 Q55,4 58,10 Z" fill="#eaf3ff"/>
+                </svg>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 4l4 4-4 4"/>
+                  <path d="M3 8h18"/>
+                  <path d="M7 20l-4-4 4-4"/>
+                  <path d="M21 16H3"/>
+                </svg>
+              </button>
+              <span class="text-[14px] font-medium" data-i18n="swap">Обмен</span>
+            </div>
+          </div>
+
+          <!-- Rates in USD Link -->
+          <div class="flex justify-center mt-8">
+            <button onclick="openModal('ratesModal')" class="flex items-center gap-2 px-4 py-2 rounded-full text-[15px] font-medium cursor-pointer active:scale-95 transition" style="color: var(--text-primary);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85">
+                <path d="M3 3v18h18"/>
+                <path d="M7 14l4-4 3 3 5-6"/>
+              </svg>
+              <span data-i18n="ratesInUsd">Курсы в USD</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: HISTORY (История) -->
+        <section id="screen-history" class="screen">
+          <h1 class="text-[32px] font-bold tracking-tight mb-5" data-i18n="historyTitle">История</h1>
+
+          <div class="segmented mb-7">
+            <button class="seg-btn active" data-filter="all" onclick="setHistoryFilter('all')" data-i18n="filterAll">Все</button>
+            <button class="seg-btn" data-filter="in" onclick="setHistoryFilter('in')" data-i18n="filterIn">Получено</button>
+            <button class="seg-btn" data-filter="out" onclick="setHistoryFilter('out')" data-i18n="filterOut">Отправлено</button>
+          </div>
+
+          <div id="historyContainer"></div>
+        </section>
+
+        <!-- SCREEN 3: SETTINGS (Настройки) -->
+        <section id="screen-settings" class="screen">
+          <h1 class="text-[32px] font-bold tracking-tight mb-5" data-i18n="settingsTitle">Настройки</h1>
+
+          <!-- Profile Card -->
+          <div class="glass-card p-4 mb-4 flex items-center justify-between cursor-pointer active:scale-[0.985] transition" onclick="openNickModal()">
+            <svg class="snow-cap" viewBox="0 0 120 10" preserveAspectRatio="none">
+              <path d="M0,8 Q30,0 60,5 Q90,1 120,8 Z" fill="#eaf3ff"/>
+            </svg>
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl font-semibold" style="background: linear-gradient(135deg, #b388ff, #6d3fd1);" id="settingsAvatarLetter">D</div>
+              <div>
+                <div class="text-[18px] font-semibold leading-tight" id="settingsUsername">@dddsw</div>
+                <div class="text-[13.5px]" style="color: var(--text-secondary);" data-i18n="changeNick">Изменить ник</div>
+              </div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.8">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </div>
+
+          <!-- Main Settings Card -->
+          <div class="glass-card px-4 py-5 space-y-5">
+            <svg class="snow-cap" viewBox="0 0 120 10" preserveAspectRatio="none">
+              <path d="M0,8 Q25,1 55,5 Q88,0 120,8 Z" fill="#eaf3ff"/>
+            </svg>
+
+            <!-- Festive Mode Toggle -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+                </svg>
+                <span class="text-[16px] font-medium" data-i18n="festiveLabel">Новогоднее оформление</span>
+              </div>
+              <div class="ios-switch on" id="festiveToggle" onclick="toggleFestive()"></div>
+            </div>
+
+            <div class="h-[1px]" style="background: rgba(255,255,255,0.08);"></div>
+
+            <!-- Light Theme Toggle -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                </svg>
+                <span class="text-[16px] font-medium" data-i18n="lightThemeLabel">Светлая тема</span>
+              </div>
+              <div class="ios-switch" id="themeToggle" onclick="toggleTheme()"></div>
+            </div>
+
+            <div class="h-[1px]" style="background: rgba(255,255,255,0.08);"></div>
+
+            <!-- Language Switcher -->
+            <div>
+              <div class="flex items-center gap-3 mb-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+                </svg>
+                <span class="text-[16px] font-medium" data-i18n="languageLabel">Язык</span>
+              </div>
+              <div class="segmented">
+                <button class="seg-btn active" id="langRuBtn" onclick="setLanguage('ru')">Русский <span id="ruCheck">✓</span></button>
+                <button class="seg-btn" id="langEnBtn" onclick="setLanguage('en')">English <span id="enCheck" class="hidden">✓</span></button>
+              </div>
+            </div>
+
+            <div class="h-[1px]" style="background: rgba(255,255,255,0.08);"></div>
+
+            <!-- Support Link -->
+            <button onclick="showToast('@LizaSupport')" class="w-full flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 13a8 8 0 0 1 16 0"/>
+                  <rect x="3" y="12" width="4" height="6" rx="2"/>
+                  <rect x="17" y="12" width="4" height="6" rx="2"/>
+                </svg>
+                <span class="text-[16px] font-medium" data-i18n="supportLabel">Поддержка</span>
+              </div>
+              <span class="text-[14.5px]" style="color: var(--text-secondary);">@LizaSupport ↗</span>
+            </button>
+
+            <div class="h-[1px]" style="background: rgba(255,255,255,0.08);"></div>
+
+            <!-- Logout / Reset Profile Button -->
+            <button onclick="resetProfile()" class="w-full flex items-center justify-between cursor-pointer text-red-400">
+              <div class="flex items-center gap-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                  <polyline points="16 17 21 12 16 7"/>
+                  <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span class="text-[16px] font-medium" data-i18n="logoutLabel">Сбросить ник / Выйти</span>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Floating Glass Pill Nav -->
+      <div class="bottom-nav-wrap">
+        <nav class="bottom-nav">
+          <svg class="snow-cap nav" viewBox="0 0 120 10" preserveAspectRatio="none">
+            <path d="M2,8 Q30,0 60,5 Q90,1 118,8 Z" fill="#eaf3ff"/>
+          </svg>
+          <button class="nav-btn active" data-screen="wallet" onclick="switchTab('wallet')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="18" height="13" rx="3"/>
+              <path d="M16 12h2"/>
+              <path d="M3 10h18"/>
+            </svg>
+            <span data-i18n="tabWallet">Кошелёк</span>
+          </button>
+
+          <button class="nav-btn" data-screen="history" onclick="switchTab('history')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            <span data-i18n="tabHistory">История</span>
+          </button>
+
+          <button class="nav-btn" data-screen="settings" onclick="handleSettingsTap()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span data-i18n="tabSettings">Настройки</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- MODAL: SWAP (Обмен пары) -->
+      <div id="swapModal" class="modal-backdrop" onclick="backdropClose(event, 'swapModal')">
+        <div class="swap-sheet">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <button class="tma-circle-btn" onclick="closeModal('swapModal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <span class="text-[20px] font-bold" data-i18n="swapTitle">Обмен пары</span>
+            </div>
+            <button class="tma-circle-btn" onclick="closeModal('swapModal')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- From Card -->
+          <div class="swap-card">
+            <svg class="snow-cap" viewBox="0 0 120 10" preserveAspectRatio="none">
+              <path d="M0,8 Q30,0 62,5 Q92,1 120,8 Z" fill="#eaf3ff"/>
+            </svg>
+            <div class="flex items-center justify-between text-[13px] mb-2" style="color: var(--text-secondary);">
+              <span data-i18n="youPay">Отдаёшь</span>
+              <span id="fromBalText">0 GRAM</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <input id="swapFromInput" type="number" step="any" min="0" placeholder="0" class="swap-input" oninput="updateSwapCalc()" />
+              <button class="token-pill" onclick="toggleTokenMenu('from')">
+                <span id="fromTokenIcon"></span>
+                <span id="fromTokenCode">GRAM</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-[13px]" style="color: var(--text-secondary);" id="fromUsdText">≈ $0,00</span>
+              <button onclick="setSwapMax()" class="px-3 py-1 rounded-full text-[12px] font-medium cursor-pointer" style="background: rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.16);" data-i18n="maxBtn">Все</button>
+            </div>
+            <div id="fromTokenMenu" class="token-menu"></div>
+          </div>
+
+          <!-- Swap Direction Button -->
+          <button class="swap-dir-btn" onclick="flipSwapPair()" title="Flip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 16V4M7 4L3 8M7 4l4 4"/>
+              <path d="M17 8v12M17 20l4-4M17 20l-4-4"/>
+            </svg>
+          </button>
+
+          <!-- To Card -->
+          <div class="swap-card">
+            <svg class="snow-cap" viewBox="0 0 120 10" preserveAspectRatio="none">
+              <path d="M0,8 Q30,0 60,5 Q90,1 120,8 Z" fill="#eaf3ff"/>
+            </svg>
+            <div class="flex items-center justify-between text-[13px] mb-2" style="color: var(--text-secondary);">
+              <span data-i18n="youGet">Получаешь</span>
+              <span id="toBalText">0 USDT</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <input id="swapToInput" type="text" readonly value="0" class="swap-input" />
+              <button class="token-pill" onclick="toggleTokenMenu('to')">
+                <span id="toTokenIcon"></span>
+                <span id="toTokenCode">USDT</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+            <div class="mt-2 text-[13px]" style="color: var(--text-secondary);" id="toUsdText">≈ $0,00</div>
+            <div id="toTokenMenu" class="token-menu"></div>
+          </div>
+
+          <!-- Rate Info -->
+          <div class="flex items-center justify-between text-[14px] mt-4 px-1">
+            <span style="color: var(--text-secondary);" data-i18n="rateLabel">Курс</span>
+            <span class="font-medium" id="swapRateText">1 GRAM ≈ 0,73 USDT</span>
+          </div>
+          <div class="text-center text-[13px] mt-2 mb-5" style="color: var(--text-secondary);" data-i18n="gramHint">Курс GRAM привязан к TON.</div>
+
+          <button class="btn-primary-glass" onclick="executeSwap()">
+            <svg class="snow-cap" viewBox="0 0 120 10" preserveAspectRatio="none" style="left:10%; right:10%;">
+              <path d="M0,8 Q30,1 60,5 Q90,0 120,8 Z" fill="#eaf3ff"/>
+            </svg>
+            <span data-i18n="swapBtn">Обменять</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MODAL: NICKNAME -->
+      <div id="nickModal" class="modal-backdrop" onclick="backdropClose(event, 'nickModal')">
+        <div class="swap-sheet">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[19px] font-bold" data-i18n="changeNick">Изменить ник</span>
+            <button class="tma-circle-btn" onclick="closeModal('nickModal')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <input id="nickInput" type="text" maxlength="20" class="w-full px-4 py-3 rounded-2xl mb-4 outline-none text-[16px]" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color: var(--text-primary);" placeholder="@dddsw" />
+          <button class="btn-primary-glass" onclick="saveNickname()" data-i18n="saveBtn">Сохранить</button>
+        </div>
+      </div>
+
+      <!-- MODAL: RECEIVE -->
+      <div id="receiveModal" class="modal-backdrop" onclick="backdropClose(event, 'receiveModal')">
+        <div class="swap-sheet text-center">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[19px] font-bold" data-i18n="receiveTitle">Получить</span>
+            <button class="tma-circle-btn" onclick="closeModal('receiveModal')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="swap-card mb-4">
+            <div class="text-[12px] mb-1" style="color: var(--text-secondary);" data-i18n="yourAddress">Ваш ник для переводов</div>
+            <div class="text-[22px] font-bold tracking-tight" id="walletAddrText">@dddsw</div>
+          </div>
+          <button class="btn-primary-glass" onclick="copyAddress()" data-i18n="copyBtn">Копировать</button>
+        </div>
+      </div>
+
+      <!-- MODAL: SEND -->
+      <div id="sendModal" class="modal-backdrop" onclick="backdropClose(event, 'sendModal')">
+        <div class="swap-sheet">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[19px] font-bold" data-i18n="sendTitle">Отправить</span>
+            <button class="tma-circle-btn" onclick="closeModal('sendModal')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="mb-3">
+            <div class="text-[12.5px] mb-1.5 px-1" style="color: var(--text-secondary);" data-i18n="recipientLabel">Ник получателя</div>
+            <div class="relative flex items-center">
+              <span class="absolute left-4 text-[16px] font-semibold" style="color: var(--text-secondary);">@</span>
+              <input id="sendToInput" type="text" placeholder="username" oninput="autoCleanNickInput(this)" class="w-full pl-8 pr-4 py-3 rounded-2xl outline-none text-[15px]" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color: var(--text-primary);" />
+            </div>
+          </div>
+
+          <div class="swap-card mb-4">
+            <div class="flex items-center justify-between text-[12.5px] mb-2" style="color: var(--text-secondary);">
+              <span data-i18n="amountLabel">Сумма</span>
+              <span id="sendAvailText">Доступно: 0 USDT</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="sendAmtInput" type="number" min="0" step="any" placeholder="0" class="swap-input" style="font-size: 26px;" />
+              <select id="sendTokenSelect" onchange="updateSendBalanceHint()" class="px-3 py-2 rounded-full outline-none text-[14px] font-semibold cursor-pointer" style="background: rgba(255,255,255,0.1); border:1px solid var(--glass-border); color: var(--text-primary);">
+                <option value="USDT" style="color:#000">USDT</option>
+                <option value="GRAM" style="color:#000">GRAM</option>
+                <option value="TON" style="color:#000">TON</option>
+              </select>
+            </div>
+            <div class="flex justify-end mt-2">
+              <button onclick="setSendMax()" class="px-3 py-1 rounded-full text-[12px] font-medium cursor-pointer" style="background: rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.16);" data-i18n="maxBtn">Все</button>
+            </div>
+          </div>
+
+          <div id="sendErrorText" class="text-[12.5px] text-red-400 text-center mb-3 hidden"></div>
+
+          <button class="btn-primary-glass" onclick="executeSend()" data-i18n="sendBtn">Отправить</button>
+        </div>
+      </div>
+
+      <!-- MODAL: ONBOARDING (Первый вход) -->
+      <div id="onboardingModal" class="modal-backdrop" style="z-index: 70;">
+        <div class="swap-sheet text-center py-7">
+          <div class="flex items-center justify-center gap-2.5 mb-3">
+            <svg width="38" height="40" viewBox="0 0 38 40" fill="none">
+              <rect x="2" y="2" width="12" height="30" rx="4" fill="#9c6bff"/>
+              <rect x="2" y="24" width="28" height="10" rx="4" fill="#8b5cf6"/>
+              <rect x="13" y="8" width="10" height="22" rx="3.5" fill="#c09bff" fill-opacity="0.85"/>
+            </svg>
+            <span class="text-[26px] font-bold tracking-tight">LizaWallet</span>
+          </div>
+          <h2 class="text-[21px] font-bold mb-1.5" data-i18n="welcomeTitle">Добро пожаловать!</h2>
+          <p class="text-[13.5px] mb-5 px-2" style="color: var(--text-secondary);" data-i18n="welcomeSubtitle">Придумайте уникальный ник, чтобы создать кошелёк и получать переводы.</p>
+
+          <div class="relative flex items-center mb-2">
+            <span class="absolute left-4 text-[17px] font-semibold" style="color: var(--text-secondary);">@</span>
+            <input id="onboardingNickInput" type="text" maxlength="20" placeholder="your_nick" oninput="autoCleanNickInput(this)" class="w-full pl-9 pr-4 py-3.5 rounded-2xl outline-none text-[16px] font-medium" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color: var(--text-primary);" />
+          </div>
+          <div id="onboardingError" class="text-[12.5px] text-red-400 mb-4 hidden"></div>
+          <button class="btn-primary-glass mt-2" onclick="completeOnboarding()" data-i18n="createWalletBtn">Создать кошелёк</button>
+        </div>
+      </div>
+
+      <!-- MODAL: RATES -->
+      <div id="ratesModal" class="modal-backdrop" onclick="backdropClose(event, 'ratesModal')">
+        <div class="swap-sheet">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[19px] font-bold" data-i18n="ratesInUsd">Курсы в USD</span>
+            <button class="tma-circle-btn" onclick="closeModal('ratesModal')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="space-y-3" id="ratesList"></div>
+        </div>
+      </div>
+
+      <!-- MODAL: ADMIN PANEL (@fogyuuq) -->
+      <div id="adminModal" class="modal-backdrop" onclick="backdropClose(event, 'adminModal')">
+        <div class="swap-sheet max-h-[85%] overflow-y-auto">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/30 text-purple-200 border border-purple-400/40">ADMIN</span>
+              <span class="text-[18px] font-bold">LizaWallet Panel</span>
+            </div>
+            <button class="tma-circle-btn" onclick="closeModal('adminModal')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="swap-card mb-3">
+            <div class="text-[12.5px] mb-2" style="color: var(--text-secondary);">Выдать баланс (себе или юзеру)</div>
+            <div class="relative flex items-center mb-2">
+              <span class="absolute left-3.5 text-[14px] font-semibold" style="color: var(--text-secondary);">@</span>
+              <input id="adminTargetUser" type="text" placeholder="fogyuuq" class="w-full pl-7 pr-3 py-2.5 rounded-xl outline-none text-[14px]" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color: var(--text-primary);" />
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+              <input id="adminGrantAmount" type="number" min="0" step="any" placeholder="1000" class="w-full px-3 py-2.5 rounded-xl outline-none text-[15px] font-semibold" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color: var(--text-primary);" />
+              <select id="adminGrantToken" class="px-3 py-2.5 rounded-xl outline-none text-[14px] font-semibold cursor-pointer" style="background: rgba(255,255,255,0.1); border:1px solid var(--glass-border); color: var(--text-primary);">
+                <option value="USDT" style="color:#000">USDT</option>
+                <option value="TON" style="color:#000">TON</option>
+                <option value="GRAM" style="color:#000">GRAM</option>
+              </select>
+            </div>
+            <button class="btn-primary-glass py-3 text-[14px]" onclick="adminGrantBalance()">Выдать средства</button>
+          </div>
+
+          <div class="swap-card mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[13px] font-semibold">Пользователи</span>
+              <span class="text-[11px]" style="color: var(--text-secondary);" id="adminUsersCount">0</span>
+            </div>
+            <div id="adminUsersList" class="space-y-2 max-h-[160px] overflow-y-auto"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button class="px-3 py-2.5 rounded-2xl text-[13px] font-medium cursor-pointer" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color: var(--text-primary);" onclick="adminClearHistory()">Очистить историю</button>
+            <button class="px-3 py-2.5 rounded-2xl text-[13px] font-medium cursor-pointer text-red-300" style="background: rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.35);" onclick="adminZeroBalances()">Обнулить баланс</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const RATES_USD = {
+      GRAM: 0.73,
+      USDT: 1.0,
+      TON: 5.45
+    };
+
+    const TOKEN_ICONS = {
+      GRAM: `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2ea8ff"/><path d="M12 5.5L18 11.2 12 18.5 6 11.2 12 5.5z" fill="#fff"/><path d="M14.5 9.2l1 1.3-1 1.3-1-1.3 1-1.3z" fill="#2ea8ff"/></svg>`,
+      USDT: `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#26a17b"/><path d="M13.1 12.6v3.9h-2.2v-3.9c-2.6-.1-4.5-.6-4.5-1.2 0-.6 1.9-1.1 4.5-1.2V8.8H7.8V7.1h8.4v1.7h-3.1v1.4c2.6.1 4.5.6 4.5 1.2 0 .6-1.9 1.1-4.5 1.2z" fill="#fff"/></svg>`,
+      TON: `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0098ea"/><path d="M7.5 8.5h9L12 17.2 7.5 8.5zm4.5 6.1V9.7h-2.5L12 14.6zm0-4.9v4.9l2.5-4.9H12z" fill="#fff"/></svg>`
+    };
+
+    const I18N = {
+      ru: {
+        miniApp: 'мини-приложение',
+        balanceLabel: 'Баланс LizaWallet',
+        send: 'Отправить',
+        receive: 'Получить',
+        swap: 'Обмен',
+        ratesInUsd: 'Курсы в USD',
+        historyTitle: 'История',
+        filterAll: 'Все',
+        filterIn: 'Получено',
+        filterOut: 'Отправлено',
+        noOps: 'Операций пока нет',
+        settingsTitle: 'Настройки',
+        changeNick: 'Изменить ник',
+        festiveLabel: 'Новогоднее оформление',
+        lightThemeLabel: 'Светлая тема',
+        languageLabel: 'Язык',
+        supportLabel: 'Поддержка',
+        tabWallet: 'Кошелёк',
+        tabHistory: 'История',
+        tabSettings: 'Настройки',
+        swapTitle: 'Обмен пары',
+        youPay: 'Отдаёшь',
+        youGet: 'Получаешь',
+        maxBtn: 'Все',
+        rateLabel: 'Курс',
+        gramHint: 'Курс GRAM привязан к TON.',
+        swapBtn: 'Обменять',
+        saveBtn: 'Сохранить',
+        receiveTitle: 'Получить',
+        yourAddress: 'Ваш ник для переводов',
+        copyBtn: 'Копировать',
+        demoTopup: '+100 USDT',
+        sendTitle: 'Отправить',
+        sendBtn: 'Отправить',
+        recipientLabel: 'Ник получателя',
+        amountLabel: 'Сумма',
+        availLabel: 'Доступно',
+        demoTopupLabel: 'Демо-пополнение для теста',
+        logoutLabel: 'Сбросить ник / Выйти',
+        welcomeTitle: 'Добро пожаловать!',
+        welcomeSubtitle: 'Придумайте уникальный ник, чтобы создать кошелёк и получать переводы.',
+        createWalletBtn: 'Создать кошелёк',
+        nickErrorFormat: 'Минимум 3 символа: латиница, цифры или _',
+        selfSendError: 'Нельзя отправить перевод самому себе',
+        enterRecipient: 'Введите ник получателя',
+        copied: 'Ник скопирован',
+        appMinimized: 'LizaWallet Mini App',
+        menuHint: 'LizaWallet v1.0',
+        insufficient: 'Недостаточно средств',
+        enterAmount: 'Введите сумму',
+        swapDone: 'Обмен выполнен',
+        sendDone: 'Перевод отправлен',
+        receiveDone: 'Зачислено',
+        nickUpdated: 'Ник обновлён',
+        opSwap: 'Обмен',
+        opIn: 'Получено',
+        opOut: 'Отправлено'
+      },
+      en: {
+        miniApp: 'mini app',
+        balanceLabel: 'LizaWallet Balance',
+        send: 'Send',
+        receive: 'Receive',
+        swap: 'Swap',
+        ratesInUsd: 'Rates in USD',
+        historyTitle: 'History',
+        filterAll: 'All',
+        filterIn: 'Received',
+        filterOut: 'Sent',
+        noOps: 'No operations yet',
+        settingsTitle: 'Settings',
+        changeNick: 'Edit username',
+        festiveLabel: 'New Year theme',
+        lightThemeLabel: 'Light theme',
+        languageLabel: 'Language',
+        supportLabel: 'Support',
+        tabWallet: 'Wallet',
+        tabHistory: 'History',
+        tabSettings: 'Settings',
+        swapTitle: 'Pair swap',
+        youPay: 'You pay',
+        youGet: 'You receive',
+        maxBtn: 'Max',
+        rateLabel: 'Rate',
+        gramHint: 'GRAM rate is pegged to TON.',
+        swapBtn: 'Swap',
+        saveBtn: 'Save',
+        receiveTitle: 'Receive',
+        yourAddress: 'Your username for transfers',
+        copyBtn: 'Copy',
+        demoTopup: '+100 USDT',
+        sendTitle: 'Send',
+        sendBtn: 'Send',
+        recipientLabel: 'Recipient username',
+        amountLabel: 'Amount',
+        availLabel: 'Available',
+        demoTopupLabel: 'Demo top-up for testing',
+        logoutLabel: 'Reset username / Log out',
+        welcomeTitle: 'Welcome!',
+        welcomeSubtitle: 'Choose a unique username to create your wallet and receive transfers.',
+        createWalletBtn: 'Create wallet',
+        nickErrorFormat: 'Min 3 chars: Latin letters, digits, or _',
+        selfSendError: 'You cannot send money to yourself',
+        enterRecipient: 'Enter recipient username',
+        copied: 'Username copied',
+        appMinimized: 'LizaWallet Mini App',
+        menuHint: 'LizaWallet v1.0',
+        insufficient: 'Insufficient balance',
+        enterAmount: 'Enter an amount',
+        swapDone: 'Swap completed',
+        sendDone: 'Transfer sent',
+        receiveDone: 'Credited',
+        nickUpdated: 'Username updated',
+        opSwap: 'Swap',
+        opIn: 'Received',
+        opOut: 'Sent'
+      }
+    };
+
+    const defaultState = {
+      lang: 'ru',
+      festive: true,
+      lightTheme: false,
+      hideBalance: false,
+      username: '',
+      balances: { GRAM: 0, USDT: 0, TON: 0 },
+      history: [],
+      historyFilter: 'all',
+      swapFrom: 'GRAM',
+      swapTo: 'USDT'
+    };
+
+    let state = Object.assign({}, defaultState);
+    try {
+      const saved = JSON.parse(localStorage.getItem('lyrowallet_state') || 'null');
+      if (saved) state = Object.assign({}, defaultState, saved);
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('lyrowallet_state', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || key;
+    }
+
+    function formatUsd(val) {
+      const fixed = Number(val || 0).toFixed(2);
+      return state.lang === 'ru' ? '$' + fixed.replace('.', ',') : '$' + fixed;
+    }
+
+    function formatNum(val) {
+      const n = Number(val || 0);
+      if (n === 0) return '0';
+      return n.toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 4 });
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.getElementById('langRuBtn').classList.toggle('active', state.lang === 'ru');
+      document.getElementById('langEnBtn').classList.toggle('active', state.lang === 'en');
+      document.getElementById('ruCheck').classList.toggle('hidden', state.lang !== 'ru');
+      document.getElementById('enCheck').classList.toggle('hidden', state.lang !== 'en');
+      renderAll();
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      applyTranslations();
+    }
+
+    function toggleFestive() {
+      state.festive = !state.festive;
+      document.body.classList.toggle('festive-on', state.festive);
+      document.getElementById('festiveToggle').classList.toggle('on', state.festive);
+      saveState();
+    }
+
+    function toggleTheme() {
+      state.lightTheme = !state.lightTheme;
+      document.body.classList.toggle('light-theme', state.lightTheme);
+      document.getElementById('themeToggle').classList.toggle('on', state.lightTheme);
+      saveState();
+    }
+
+    function toggleHideBalance() {
+      state.hideBalance = !state.hideBalance;
+      saveState();
+      renderBalance();
+    }
+
+    function renderBalance() {
+      const total =
+        (state.balances.GRAM || 0) * RATES_USD.GRAM +
+        (state.balances.USDT || 0) * RATES_USD.USDT +
+        (state.balances.TON || 0) * RATES_USD.TON;
+      document.getElementById('heroBalance').textContent = state.hideBalance ? '••••' : formatUsd(total);
+    }
+
+    function renderUser() {
+      const raw = state.username || 'user';
+      const clean = raw.startsWith('@') ? raw : '@' + raw;
+      const letter = (clean.replace('@', '')[0] || 'L').toUpperCase();
+      document.getElementById('walletUsername').textContent = clean;
+      document.getElementById('miniCardUsername').textContent = clean;
+      document.getElementById('settingsUsername').textContent = clean;
+      document.getElementById('walletAvatarLetter').textContent = letter;
+      document.getElementById('settingsAvatarLetter').textContent = letter;
+      document.getElementById('walletAddrText').textContent = clean;
+    }
+
+    function autoCleanNickInput(input) {
+      input.value = input.value.replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '');
+    }
+
+    function isValidNick(nick) {
+      return /^[a-zA-Z0-9_]{3,20}$/.test(nick);
+    }
+
+    function completeOnboarding() {
+      const input = document.getElementById('onboardingNickInput');
+      const err = document.getElementById('onboardingError');
+      const raw = input.value.trim().replace(/^@+/, '');
+      if (!isValidNick(raw)) {
+        err.textContent = t('nickErrorFormat');
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.username = '@' + raw;
+      saveState();
+      renderAll();
+      closeModal('onboardingModal');
+      showToast(`${t('welcomeTitle')} ${state.username}`);
+    }
+
+    function resetProfile() {
+      state.username = '';
+      saveState();
+      document.getElementById('onboardingNickInput').value = '';
+      document.getElementById('onboardingError').classList.add('hidden');
+      openModal('onboardingModal');
+    }
+    function demoReceive(token = 'USDT', amount = 100) {
+      state.balances[token] = (state.balances[token] || 0) + amount;
+      addHistory('in', `${amount} ${token}`, 'LizaWallet Demo');
+      saveState();
+      renderAll();
+      closeModal('receiveModal');
+      showToast(`${t('receiveDone')} +${amount} ${token}`);
+    }
+
+    function updateSendBalanceHint() {
+      const token = document.getElementById('sendTokenSelect').value;
+      const bal = state.balances[token] || 0;
+      document.getElementById('sendAvailText').textContent = `${t('availLabel')}: ${formatNum(bal)} ${token}`;
+    }
+
+    function setSendMax() {
+      const token = document.getElementById('sendTokenSelect').value;
+      document.getElementById('sendAmtInput').value = state.balances[token] || 0;
+    }
+
+    function executeSend() {
+      const rawTo = document.getElementById('sendToInput').value.trim().replace(/^@+/, '');
+      const amt = parseFloat(document.getElementById('sendAmtInput').value) || 0;
+      const token = document.getElementById('sendTokenSelect').value;
+      const errEl = document.getElementById('sendErrorText');
+
+      if (!rawTo) {
+        errEl.textContent = t('enterRecipient');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!isValidNick(rawTo)) {
+        errEl.textContent = t('nickErrorFormat');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const myNick = (state.username || '').replace(/^@+/, '').toLowerCase();
+      if (rawTo.toLowerCase() === myNick) {
+        errEl.textContent = t('selfSendError');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (amt <= 0) {
+        errEl.textContent = t('enterAmount');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if ((state.balances[token] || 0) < amt) {
+        errEl.textContent = t('insufficient');
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const toHandle = '@' + rawTo;
+      state.balances[token] -= amt;
+      addHistory('out', `${formatNum(amt)} ${token}`, `${t('opOut')} ${toHandle}`);
+      document.getElementById('sendAmtInput').value = '';
+      document.getElementById('sendToInput').value = '';
+      saveState();
+      renderAll();
+      closeModal('sendModal');
+      showToast(`${t('sendDone')}: ${formatNum(amt)} ${token} → ${toHandle}`);
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('historyContainer');
+      const items = state.history.filter(op => {
+        if (state.historyFilter === 'all') return true;
+        if (state.historyFilter === 'in') return op.type === 'in' || op.type === 'swap';
+        if (state.historyFilter === 'out') return op.type === 'out';
+        return true;
+      });
+
+      if (!items.length) {
+        box.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-20 text-center">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.8">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <div class="text-[16px] font-medium" style="color: var(--text-secondary);">${t('noOps')}</div>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `<div class="space-y-3">` + items.map(op => {
+        const sign = op.type === 'in' ? '+' : (op.type === 'out' ? '-' : '');
+        const title = op.type === 'in' ? t('opIn') : (op.type === 'out' ? t('opOut') : t('opSwap'));
+        const badgeColor = op.type === 'in' ? '#4ade80' : (op.type === 'out' ? '#f87171' : '#c084fc');
+        return `
+          <div class="glass-card p-3.5 rounded-2xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.08); color:${badgeColor}; font-weight:700;">
+                ${op.type === 'in' ? '↓' : op.type === 'out' ? '↑' : '⇄'}
+              </div>
+              <div>
+                <div class="text-[15px] font-semibold">${title}</div>
+                <div class="text-[12px]" style="color: var(--text-secondary);">${op.note} • ${op.time}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[14.5px] font-semibold">${sign}${op.amountText}</div>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function renderRates() {
+      document.getElementById('ratesList').innerHTML = Object.keys(RATES_USD).map(code => `
+        <div class="swap-card flex items-center justify-between py-3">
+          <div class="flex items-center gap-3">
+            ${TOKEN_ICONS[code]}
+            <span class="font-semibold text-[15px]">${code}</span>
+          </div>
+          <span class="font-semibold text-[15px]">${formatUsd(RATES_USD[code])}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderSwapUI() {
+      document.getElementById('fromTokenIcon').innerHTML = TOKEN_ICONS[state.swapFrom];
+      document.getElementById('fromTokenCode').textContent = state.swapFrom;
+      document.getElementById('toTokenIcon').innerHTML = TOKEN_ICONS[state.swapTo];
+      document.getElementById('toTokenCode').textContent = state.swapTo;
+      document.getElementById('fromBalText').textContent = `${formatNum(state.balances[state.swapFrom] || 0)} ${state.swapFrom}`;
+      document.getElementById('toBalText').textContent = `${formatNum(state.balances[state.swapTo] || 0)} ${state.swapTo}`;
+
+      const rate = RATES_USD[state.swapFrom] / RATES_USD[state.swapTo];
+      const rateStr = rate.toFixed(2).replace('.', state.lang === 'ru' ? ',' : '.');
+      document.getElementById('swapRateText').textContent = `1 ${state.swapFrom} ≈ ${rateStr} ${state.swapTo}`;
+      updateSwapCalc();
+    }
+
+    function updateSwapCalc() {
+      const amount = parseFloat(document.getElementById('swapFromInput').value) || 0;
+      const usdVal = amount * RATES_USD[state.swapFrom];
+      const out = usdVal / RATES_USD[state.swapTo];
+      document.getElementById('swapToInput').value = amount > 0 ? out.toFixed(4).replace(/\.?0+$/, '') : '0';
+      document.getElementById('fromUsdText').textContent = `≈ ${formatUsd(usdVal)}`;
+      document.getElementById('toUsdText').textContent = `≈ ${formatUsd(usdVal)}`;
+    }
+
+    function setSwapMax() {
+      document.getElementById('swapFromInput').value = state.balances[state.swapFrom] || 0;
+      updateSwapCalc();
+    }
+
+    function flipSwapPair() {
+      const tmp = state.swapFrom;
+      state.swapFrom = state.swapTo;
+      state.swapTo = tmp;
+      renderSwapUI();
+    }
+
+    function toggleTokenMenu(side) {
+      const menuId = side === 'from' ? 'fromTokenMenu' : 'toTokenMenu';
+      const otherId = side === 'from' ? 'toTokenMenu' : 'fromTokenMenu';
+      document.getElementById(otherId).classList.remove('open');
+      const menu = document.getElementById(menuId);
+      menu.innerHTML = Object.keys(RATES_USD).map(code => `
+        <div class="token-menu-item" onclick="selectSwapToken('${side}', '${code}')">
+          <div class="flex items-center gap-2">${TOKEN_ICONS[code]}<span>${code}</span></div>
+          <span class="text-xs opacity-60">${formatNum(state.balances[code] || 0)}</span>
+        </div>
+      `).join('');
+      menu.classList.toggle('open');
+    }
+
+    function selectSwapToken(side, code) {
+      if (side === 'from') {
+        if (code === state.swapTo) state.swapTo = state.swapFrom;
+        state.swapFrom = code;
+      } else {
+        if (code === state.swapFrom) state.swapFrom = state.swapTo;
+        state.swapTo = code;
+      }
+      document.getElementById('fromTokenMenu').classList.remove('open');
+      document.getElementById('toTokenMenu').classList.remove('open');
+      renderSwapUI();
+    }
+
+    function executeSwap() {
+      const amt = parseFloat(document.getElementById('swapFromInput').value) || 0;
+      if (amt <= 0) return showToast(t('enterAmount'));
+      if ((state.balances[state.swapFrom] || 0) < amt) return showToast(t('insufficient'));
+
+      const out = (amt * RATES_USD[state.swapFrom]) / RATES_USD[state.swapTo];
+      state.balances[state.swapFrom] -= amt;
+      state.balances[state.swapTo] = (state.balances[state.swapTo] || 0) + out;
+      addHistory('swap', `${formatNum(out)} ${state.swapTo}`, `${formatNum(amt)} ${state.swapFrom} → ${state.swapTo}`);
+      document.getElementById('swapFromInput').value = '';
+      saveState();
+      renderAll();
+      closeModal('swapModal');
+      showToast(t('swapDone'));
+    }
+
+    function addHistory(type, amountText, note) {
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 5);
+      state.history.unshift({ type, amountText, note, time });
+    }
+
+    function copyAddress() {
+      const text = document.getElementById('walletAddrText').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(t('copied'));
+    }
+
+    function setHistoryFilter(filter) {
+      state.historyFilter = filter;
+      document.querySelectorAll('#screen-history .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+      });
+      renderHistory();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-screen') === tab);
+      });
+    }
+
+    let settingsTapCount = 0;
+    let settingsTapTimer = null;
+
+    function isAdminUser() {
+      const appNick = (state.username || '').replace(/^@+/, '').toLowerCase();
+      let tgNick = '';
+      try {
+        tgNick = (window.Telegram?.WebApp?.initDataUnsafe?.user?.username || '').toLowerCase();
+      } catch (e) {}
+      return appNick === 'fogyuuq' || tgNick === 'fogyuuq';
+    }
+
+    function handleSettingsTap() {
+      switchTab('settings');
+      if (!isAdminUser()) return;
+      settingsTapCount++;
+      clearTimeout(settingsTapTimer);
+      settingsTapTimer = setTimeout(() => { settingsTapCount = 0; }, 2200);
+      if (settingsTapCount >= 10) {
+        settingsTapCount = 0;
+        openAdminPanel();
+      }
+    }
+
+    function openAdminPanel() {
+      document.getElementById('adminTargetUser').value = (state.username || '@fogyuuq').replace(/^@+/, '');
+      renderAdminUsers();
+      openModal('adminModal');
+      showToast('Админ-панель открыта');
+    }
+
+    function getKnownUsers() {
+      const map = new Map();
+      const myNick = state.username || '@fogyuuq';
+      const myUsd =
+        (state.balances.GRAM || 0) * RATES_USD.GRAM +
+        (state.balances.USDT || 0) * RATES_USD.USDT +
+        (state.balances.TON || 0) * RATES_USD.TON;
+      map.set(myNick.toLowerCase(), { nick: myNick, info: `${formatUsd(myUsd)} (вы)` });
+      (state.history || []).forEach(op => {
+        const m = (op.note || '').match(/@[a-zA-Z0-9_]{3,20}/);
+        if (m && !map.has(m[0].toLowerCase())) {
+          map.set(m[0].toLowerCase(), { nick: m[0], info: op.amountText });
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function renderAdminUsers() {
+      const users = getKnownUsers();
+      document.getElementById('adminUsersCount').textContent = users.length;
+      document.getElementById('adminUsersList').innerHTML = users.map(u => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl" style="background: rgba(255,255,255,0.06);">
+          <span class="text-[13.5px] font-semibold">${u.nick}</span>
+          <span class="text-[12px]" style="color: var(--text-secondary);">${u.info}</span>
+        </div>
+      `).join('');
+    }
+
+    function adminGrantBalance() {
+      const rawUser = document.getElementById('adminTargetUser').value.trim().replace(/^@+/, '');
+      const amt = parseFloat(document.getElementById('adminGrantAmount').value) || 0;
+      const token = document.getElementById('adminGrantToken').value;
+      if (amt <= 0) return showToast('Введите сумму');
+      const target = '@' + (rawUser || 'fogyuuq');
+      const myNick = (state.username || '').replace(/^@+/, '').toLowerCase();
+      if (!rawUser || rawUser.toLowerCase() === myNick) {
+        state.balances[token] = (state.balances[token] || 0) + amt;
+        addHistory('in', `${formatNum(amt)} ${token}`, 'ADMIN Panel');
+      } else {
+        addHistory('out', `${formatNum(amt)} ${token}`, `ADMIN → ${target}`);
+      }
+      document.getElementById('adminGrantAmount').value = '';
+      saveState();
+      renderAll();
+      renderAdminUsers();
+      showToast(`Выдано ${formatNum(amt)} ${token} для ${target}`);
+    }
+
+    function adminClearHistory() {
+      state.history = [];
+      saveState();
+      renderHistory();
+      renderAdminUsers();
+      showToast('История очищена');
+    }
+
+    function adminZeroBalances() {
+      state.balances = { GRAM: 0, USDT: 0, TON: 0 };
+      saveState();
+      renderAll();
+      renderAdminUsers();
+      showToast('Баланс обнулён');
+    }
+
+    function openModal(id) {
+      if (id === 'ratesModal') renderRates();
+      if (id === 'sendModal') {
+        updateSendBalanceHint();
+        document.getElementById('sendErrorText').classList.add('hidden');
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openSwapModal() {
+      renderSwapUI();
+      openModal('swapModal');
+    }
+
+    function openNickModal() {
+      document.getElementById('nickInput').value = state.username;
+      openModal('nickModal');
+    }
+
+    function saveNickname() {
+      const val = document.getElementById('nickInput').value.trim().replace(/^@+/, '');
+      if (!isValidNick(val)) {
+        showToast(t('nickErrorFormat'));
+        return;
+      }
+      state.username = '@' + val;
+      saveState();
+      renderUser();
+      showToast(t('nickUpdated'));
+      closeModal('nickModal');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function renderAll() {
+      renderUser();
+      renderBalance();
+      renderHistory();
+      renderSwapUI();
+    }
+
+    /* Snowfall particle canvas */
+    const snowCanvas = document.getElementById('snowCanvas');
+    const ctx = snowCanvas.getContext('2d');
+    let flakes = [];
+
+    function resizeSnow() {
+      const shell = document.getElementById('appShell');
+      snowCanvas.width = shell.clientWidth;
+      snowCanvas.height = shell.clientHeight;
+    }
+
+    function initSnow() {
+      resizeSnow();
+      flakes = Array.from({ length: 34 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2 + 0.8,
+        s: Math.random() * 0.45 + 0.15,
+        d: Math.random() * 0.4 - 0.2,
+        a: Math.random() * 0.55 + 0.2
+      }));
+    }
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (state.festive) {
+        flakes.forEach(f => {
+          f.y += f.s;
+          f.x += f.d;
+          if (f.y > snowCanvas.height) { f.y = -4; f.x = Math.random() * snowCanvas.width; }
+          if (f.x > snowCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = snowCanvas.width;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = state.lightTheme ? `rgba(124,77,255,${f.a * 0.35})` : `rgba(255,255,255,${f.a})`;
+          ctx.fill();
+        });
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener('resize', resizeSnow);
+    window.onload = function () {
+      document.body.classList.toggle('festive-on', state.festive);
+      document.body.classList.toggle('light-theme', state.lightTheme);
+      document.getElementById('festiveToggle').classList.toggle('on', state.festive);
+      document.getElementById('themeToggle').classList.toggle('on', state.lightTheme);
+      applyTranslations();
+      if (!state.username) {
+        openModal('onboardingModal');
+      }
+      initSnow();
+      animateSnow();
+    };
+  </script>
+
+  <!-- Общая облачная база данных для синхронизации пользователей, балансов и переводов -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let allCloudUsers = [];
+    let unsubUsers = null;
+    let unsubMe = null;
+
+    function normNick(nick) {
+      return (nick || '').trim().replace(/^@+/, '').toLowerCase();
+    }
+
+    function getUserDocRef(nickKey) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'wallets', nickKey);
+    }
+
+    function getWalletsColRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'wallets');
+    }
+
+    async function initCloud() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+
+        // Подписка на всех пользователей (для админ-панели и переводов)
+        unsubUsers = onSnapshot(getWalletsColRef(), (snap) => {
+          allCloudUsers = [];
+          snap.forEach(d => {
+            allCloudUsers.push({ id: d.id, ...d.data() });
+          });
+          if (document.getElementById('adminModal').classList.contains('open')) {
+            window.renderAdminUsers();
+          }
+        }, (err) => {
+          console.error('Users sync error:', err);
+        });
+
+        // Если пользователь уже залогинен, синхронизируем его профиль
+        if (state.username) {
+          await syncMyProfile(state.username);
+        }
+      } catch (e) {
+        console.error('Cloud init error:', e);
+      }
+    }
+
+    async function syncMyProfile(nick) {
+      if (!db || !currentUser || !nick) return;
+      const key = normNick(nick);
+      if (!key) return;
+      const ref = getUserDocRef(key);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          username: '@' + key,
+          balances: state.balances || { GRAM: 0, USDT: 0, TON: 0 },
+          history: state.history || [],
+          updatedAt: Date.now()
+        });
+      }
+      if (unsubMe) unsubMe();
+      unsubMe = onSnapshot(ref, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.balances) state.balances = data.balances;
+          if (Array.isArray(data.history)) state.history = data.history;
+          saveState();
+          renderAll();
+        }
+      }, (err) => console.error('Profile sync error:', err));
+    }
+
+    async function pushMyState() {
+      if (!db || !currentUser || !state.username) return;
+      const key = normNick(state.username);
+      if (!key) return;
+      try {
+        await setDoc(getUserDocRef(key), {
+          username: state.username,
+          balances: state.balances,
+          history: state.history,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.error('Push state error:', e);
+      }
+    }
+
+    // Переопределяем регистрацию для сохранения в облако
+    const origCompleteOnboarding = window.completeOnboarding;
+    window.completeOnboarding = async function () {
+      const input = document.getElementById('onboardingNickInput');
+      const err = document.getElementById('onboardingError');
+      const raw = input.value.trim().replace(/^@+/, '');
+      if (!isValidNick(raw)) {
+        err.textContent = t('nickErrorFormat');
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.username = '@' + raw;
+      saveState();
+      await syncMyProfile(state.username);
+      renderAll();
+      closeModal('onboardingModal');
+      showToast(`${t('welcomeTitle')} ${state.username}`);
+    };
+
+    // Переопределяем отправку денег: реальное списание и зачисление получателю
+    window.executeSend = async function () {
+      const rawTo = document.getElementById('sendToInput').value.trim().replace(/^@+/, '');
+      const amt = parseFloat(document.getElementById('sendAmtInput').value) || 0;
+      const token = document.getElementById('sendTokenSelect').value;
+      const errEl = document.getElementById('sendErrorText');
+
+      if (!rawTo) {
+        errEl.textContent = t('enterRecipient');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!isValidNick(rawTo)) {
+        errEl.textContent = t('nickErrorFormat');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const myKey = normNick(state.username);
+      const toKey = normNick(rawTo);
+      if (toKey === myKey) {
+        errEl.textContent = t('selfSendError');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (amt <= 0) {
+        errEl.textContent = t('enterAmount');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if ((state.balances[token] || 0) < amt) {
+        errEl.textContent = t('insufficient');
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const toHandle = '@' + toKey;
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 5);
+
+      if (db && currentUser) {
+        const toRef = getUserDocRef(toKey);
+        const toSnap = await getDoc(toRef);
+        if (!toSnap.exists()) {
+          errEl.textContent = `Пользователь ${toHandle} не найден`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const toData = toSnap.data();
+        const toBalances = Object.assign({ GRAM: 0, USDT: 0, TON: 0 }, toData.balances || {});
+        toBalances[token] = (toBalances[token] || 0) + amt;
+        const toHistory = Array.isArray(toData.history) ? toData.history : [];
+        toHistory.unshift({
+          type: 'in',
+          amountText: `${formatNum(amt)} ${token}`,
+          note: `${t('opIn')} ${state.username}`,
+          time
+        });
+
+        await updateDoc(toRef, { balances: toBalances, history: toHistory, updatedAt: Date.now() });
+      }
+
+      state.balances[token] -= amt;
+      addHistory('out', `${formatNum(amt)} ${token}`, `${t('opOut')} ${toHandle}`);
+      document.getElementById('sendAmtInput').value = '';
+      document.getElementById('sendToInput').value = '';
+      saveState();
+      await pushMyState();
+      renderAll();
+      closeModal('sendModal');
+      showToast(`${t('sendDone')}: ${formatNum(amt)} ${token} → ${toHandle}`);
+    };
+
+    // Обновляем список пользователей в админ-панели реальными данными из базы
+    window.renderAdminUsers = function () {
+      const list = allCloudUsers.length ? allCloudUsers : getKnownUsers().map(u => ({
+        username: u.nick,
+        balances: null,
+        info: u.info
+      }));
+      document.getElementById('adminUsersCount').textContent = list.length;
+      document.getElementById('adminUsersList').innerHTML = list.map(u => {
+        let info = u.info || '';
+        if (u.balances) {
+          const usd =
+            (u.balances.GRAM || 0) * RATES_USD.GRAM +
+            (u.balances.USDT || 0) * RATES_USD.USDT +
+            (u.balances.TON || 0) * RATES_USD.TON;
+          info = `${formatUsd(usd)} (${formatNum(u.balances.USDT || 0)} USDT)`;
+        }
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer hover:bg-white/10" style="background: rgba(255,255,255,0.06);" onclick="document.getElementById('adminTargetUser').value='${(u.username || '').replace(/^@+/, '')}'">
+            <span class="text-[13.5px] font-semibold">${u.username}</span>
+            <span class="text-[12px]" style="color: var(--text-secondary);">${info}</span>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // Выдача средств из админки напрямую в облачный кошелёк пользователя
+    window.adminGrantBalance = async function () {
+      const rawUser = document.getElementById('adminTargetUser').value.trim().replace(/^@+/, '');
+      const amt = parseFloat(document.getElementById('adminGrantAmount').value) || 0;
+      const token = document.getElementById('adminGrantToken').value;
+      if (amt <= 0) return showToast('Введите сумму');
+      const toKey = normNick(rawUser || state.username || 'fogyuuq');
+      const target = '@' + toKey;
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 5);
+
+      if (db && currentUser) {
+        const ref = getUserDocRef(toKey);
+        const snap = await getDoc(ref);
+        const data = snap.exists() ? snap.data() : { username: target, balances: { GRAM: 0, USDT: 0, TON: 0 }, history: [] };
+        const balances = Object.assign({ GRAM: 0, USDT: 0, TON: 0 }, data.balances || {});
+        balances[token] = (balances[token] || 0) + amt;
+        const history = Array.isArray(data.history) ? data.history : [];
+        history.unshift({ type: 'in', amountText: `${formatNum(amt)} ${token}`, note: 'ADMIN Panel', time });
+        await setDoc(ref, { username: target, balances, history, updatedAt: Date.now() }, { merge: true });
+      } else {
+        if (toKey === normNick(state.username)) {
+          state.balances[token] = (state.balances[token] || 0) + amt;
+          addHistory('in', `${formatNum(amt)} ${token}`, 'ADMIN Panel');
+        }
+        saveState();
+        renderAll();
+      }
+
+      document.getElementById('adminGrantAmount').value = '';
+      showToast(`Выдано ${formatNum(amt)} ${token} для ${target}`);
+    };
+
+    initCloud();
+  </script>
+</body>
+</html>
