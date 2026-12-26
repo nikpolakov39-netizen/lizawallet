@@ -752,12 +752,9 @@
         <section id="screen-wallet" class="screen active">
           <!-- Top User Pill & Mini Card -->
           <div class="flex items-center justify-between gap-3 mb-2">
-            <button onclick="openNickModal()" class="glass-card px-2 py-1.5 pr-3.5 rounded-full flex items-center gap-2.5 cursor-pointer active:scale-95 transition">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm" style="background: linear-gradient(135deg, #b388ff, #6d3fd1);" id="walletAvatarLetter">D</div>
-              <span class="text-[15px] font-medium" id="walletUsername">@dddsw</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75">
-                <path d="M6 9l6 6 6-6"/>
-              </svg>
+            <button onclick="switchTab('settings')" class="glass-card px-2 py-1.5 pr-3.5 rounded-full flex items-center gap-2.5 cursor-pointer active:scale-95 transition">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm overflow-hidden" style="background: linear-gradient(135deg, #b388ff, #6d3fd1);" id="walletAvatarLetter">T</div>
+              <span class="text-[15px] font-medium" id="walletUsername">@telegram</span>
             </button>
 
             <div class="mini-card" onclick="openModal('receiveModal')">
@@ -765,7 +762,7 @@
                 <span class="w-1.5 h-1.5 rounded-sm bg-purple-400"></span>
                 <span class="text-[6.5px] font-semibold text-white/90">LizaWallet</span>
               </div>
-              <div class="text-[8px] font-medium text-white/95 truncate" id="miniCardUsername">@dddsw</div>
+              <div class="text-[8px] font-medium text-white/95 truncate" id="miniCardUsername">@telegram</div>
             </div>
           </div>
 
@@ -866,22 +863,22 @@
         <section id="screen-settings" class="screen">
           <h1 class="text-[32px] font-bold tracking-tight mb-5" data-i18n="settingsTitle">Настройки</h1>
 
-          <!-- Profile Card -->
-          <div class="glass-card p-4 mb-4 flex items-center justify-between cursor-pointer active:scale-[0.985] transition" onclick="openNickModal()">
+          <!-- Profile Card (Telegram Account) -->
+          <div class="glass-card p-4 mb-4 flex items-center justify-between">
             <svg class="snow-cap" viewBox="0 0 120 10" preserveAspectRatio="none">
               <path d="M0,8 Q30,0 60,5 Q90,1 120,8 Z" fill="#eaf3ff"/>
             </svg>
-            <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl font-semibold" style="background: linear-gradient(135deg, #b388ff, #6d3fd1);" id="settingsAvatarLetter">D</div>
-              <div>
-                <div class="text-[18px] font-semibold leading-tight" id="settingsUsername">@dddsw</div>
-                <div class="text-[13.5px]" style="color: var(--text-secondary);" data-i18n="changeNick">Изменить ник</div>
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl font-semibold overflow-hidden flex-shrink-0" style="background: linear-gradient(135deg, #b388ff, #6d3fd1);" id="settingsAvatarLetter">T</div>
+              <div class="min-w-0">
+                <div class="text-[18px] font-semibold leading-tight truncate" id="settingsUsername">@telegram</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" id="tgStatusDot"></span>
+                  <span class="text-[13px] truncate" style="color: var(--text-secondary);" id="tgAccountBadge" data-i18n="tgConnected">Подключено через Telegram</span>
+                </div>
               </div>
             </div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.8">
-              <path d="M12 20h9"/>
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-            </svg>
+            <div class="px-2.5 py-1 rounded-full text-[11px] font-semibold flex-shrink-0" style="background: rgba(93, 158, 200, 0.22); border: 1px solid rgba(93, 158, 200, 0.4); color: var(--text-primary);" id="tgIdBadge">TG</div>
           </div>
 
           <!-- Main Settings Card -->
@@ -945,21 +942,6 @@
                 <span class="text-[16px] font-medium" data-i18n="supportLabel">Поддержка</span>
               </div>
               <span class="text-[14.5px]" style="color: var(--text-secondary);">@LizaSupport ↗</span>
-            </button>
-
-            <div class="h-[1px]" style="background: rgba(255,255,255,0.08);"></div>
-
-            <!-- Logout / Reset Profile Button -->
-            <button onclick="resetProfile()" class="w-full flex items-center justify-between cursor-pointer text-red-400">
-              <div class="flex items-center gap-3">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                  <polyline points="16 17 21 12 16 7"/>
-                  <line x1="21" y1="12" x2="9" y2="12"/>
-                </svg>
-                <span class="text-[16px] font-medium" data-i18n="logoutLabel">Сбросить ник / Выйти</span>
-              </div>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
             </button>
           </div>
         </section>
@@ -1154,8 +1136,7 @@
           <button class="btn-primary-glass" onclick="executeSend()" data-i18n="sendBtn">Отправить</button>
         </div>
       </div>
-
-      <!-- MODAL: ONBOARDING (Первый вход) -->
+      <!-- MODAL: ONBOARDING (Вход через Telegram) -->
       <div id="onboardingModal" class="modal-backdrop" style="z-index: 70;">
         <div class="swap-sheet text-center py-7">
           <div class="flex items-center justify-center gap-2.5 mb-3">
@@ -1166,15 +1147,15 @@
             </svg>
             <span class="text-[26px] font-bold tracking-tight">LizaWallet</span>
           </div>
-          <h2 class="text-[21px] font-bold mb-1.5" data-i18n="welcomeTitle">Добро пожаловать!</h2>
-          <p class="text-[13.5px] mb-5 px-2" style="color: var(--text-secondary);" data-i18n="welcomeSubtitle">Придумайте уникальный ник, чтобы создать кошелёк и получать переводы.</p>
-
-          <div class="relative flex items-center mb-2">
-            <span class="absolute left-4 text-[17px] font-semibold" style="color: var(--text-secondary);">@</span>
-            <input id="onboardingNickInput" type="text" maxlength="20" placeholder="your_nick" oninput="autoCleanNickInput(this)" class="w-full pl-9 pr-4 py-3.5 rounded-2xl outline-none text-[16px] font-medium" style="background: rgba(255,255,255,0.08); border:1px solid var(--glass-border); color: var(--text-primary);" />
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full flex items-center justify-center" style="background: rgba(46, 168, 255, 0.16); border: 1px solid rgba(46, 168, 255, 0.35);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5bc0ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 2L11 13"/>
+              <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
           </div>
-          <div id="onboardingError" class="text-[12.5px] text-red-400 mb-4 hidden"></div>
-          <button class="btn-primary-glass mt-2" onclick="completeOnboarding()" data-i18n="createWalletBtn">Создать кошелёк</button>
+          <h2 class="text-[21px] font-bold mb-1.5" data-i18n="tgAuthTitle">Войдите через Telegram</h2>
+          <p class="text-[13.5px] mb-5 px-2 leading-relaxed" style="color: var(--text-secondary);" data-i18n="tgAuthSubtitle">Автоматический вход по вашему аккаунту Telegram работает внутри мини-приложения Telegram Mini App.</p>
+          <button class="btn-primary-glass mt-1" onclick="retryTelegramAuth()" data-i18n="tgRetryBtn">Открыть в Telegram</button>
         </div>
       </div>
 
@@ -1267,6 +1248,13 @@
         noOps: 'Операций пока нет',
         settingsTitle: 'Настройки',
         changeNick: 'Изменить ник',
+        tgConnected: 'Подключено через Telegram',
+        tgGuestMode: 'Демо-режим (гость)',
+        tgAuthTitle: 'Войдите через Telegram',
+        tgAuthSubtitle: 'Автоматический вход по вашему аккаунту Telegram работает внутри мини-приложения Telegram Mini App.',
+        tgRetryBtn: 'Проверить вход Telegram',
+        demoGuestBtn: 'Войти как гость (демо)',
+        tgOnlyNotice: 'Откройте приложение через Telegram для входа',
         festiveLabel: 'Новогоднее оформление',
         lightThemeLabel: 'Светлая тема',
         languageLabel: 'Язык',
@@ -1326,6 +1314,13 @@
         noOps: 'No operations yet',
         settingsTitle: 'Settings',
         changeNick: 'Edit username',
+        tgConnected: 'Connected via Telegram',
+        tgGuestMode: 'Demo mode (guest)',
+        tgAuthTitle: 'Sign in with Telegram',
+        tgAuthSubtitle: 'Automatic sign-in with your Telegram account works inside the Telegram Mini App.',
+        tgRetryBtn: 'Check Telegram sign-in',
+        demoGuestBtn: 'Continue as guest (demo)',
+        tgOnlyNotice: 'Open the app inside Telegram to sign in',
         festiveLabel: 'New Year theme',
         lightThemeLabel: 'Light theme',
         languageLabel: 'Language',
@@ -1379,6 +1374,10 @@
       lightTheme: false,
       hideBalance: false,
       username: '',
+      tgId: null,
+      tgFirstName: '',
+      tgPhotoUrl: '',
+      isTelegramAuth: false,
       balances: { GRAM: 0, USDT: 0, TON: 0 },
       history: [],
       historyFilter: 'all',
@@ -1458,16 +1457,89 @@
       document.getElementById('heroBalance').textContent = state.hideBalance ? '••••' : formatUsd(total);
     }
 
+    function renderAvatarEl(el, letter, photoUrl) {
+      if (!el) return;
+      if (photoUrl) {
+        el.innerHTML = `<img src="${photoUrl}" alt="" class="w-full h-full object-cover" onerror="this.remove(); this.parentElement.textContent='${letter}'" />`;
+      } else {
+        el.textContent = letter;
+      }
+    }
+
     function renderUser() {
       const raw = state.username || 'user';
       const clean = raw.startsWith('@') ? raw : '@' + raw;
-      const letter = (clean.replace('@', '')[0] || 'L').toUpperCase();
+      const labelForLetter = (state.tgFirstName || clean.replace('@', '') || 'T');
+      const letter = (labelForLetter[0] || 'T').toUpperCase();
       document.getElementById('walletUsername').textContent = clean;
       document.getElementById('miniCardUsername').textContent = clean;
-      document.getElementById('settingsUsername').textContent = clean;
-      document.getElementById('walletAvatarLetter').textContent = letter;
-      document.getElementById('settingsAvatarLetter').textContent = letter;
+      document.getElementById('settingsUsername').textContent = state.tgFirstName ? `${state.tgFirstName} (${clean})` : clean;
+      renderAvatarEl(document.getElementById('walletAvatarLetter'), letter, state.tgPhotoUrl);
+      renderAvatarEl(document.getElementById('settingsAvatarLetter'), letter, state.tgPhotoUrl);
       document.getElementById('walletAddrText').textContent = clean;
+
+      const badge = document.getElementById('tgAccountBadge');
+      const dot = document.getElementById('tgStatusDot');
+      const idBadge = document.getElementById('tgIdBadge');
+      if (badge && dot && idBadge) {
+        if (state.isTelegramAuth) {
+          badge.textContent = t('tgConnected');
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+          idBadge.textContent = state.tgId ? `ID ${state.tgId}` : 'TG';
+        } else {
+          badge.textContent = t('tgGuestMode');
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+          idBadge.textContent = 'DEMO';
+        }
+      }
+    }
+
+    function getTelegramUser() {
+      try {
+        return window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user
+          ? window.Telegram.WebApp.initDataUnsafe.user
+          : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyTelegramUser(tgUser) {
+      if (!tgUser) return false;
+      const handle = tgUser.username ? '@' + tgUser.username : `@id${tgUser.id}`;
+      state.username = handle;
+      state.tgId = tgUser.id || null;
+      state.tgFirstName = tgUser.first_name || '';
+      state.tgPhotoUrl = tgUser.photo_url || '';
+      state.isTelegramAuth = true;
+      saveState();
+      return true;
+    }
+
+    function retryTelegramAuth() {
+      const tgUser = getTelegramUser();
+      if (tgUser) {
+        applyTelegramUser(tgUser);
+        if (typeof window.syncMyProfile === 'function') window.syncMyProfile(state.username);
+        renderAll();
+        closeModal('onboardingModal');
+        showToast(`${t('tgConnected')}: ${state.username}`);
+      } else {
+        showToast(t('tgOnlyNotice'));
+      }
+    }
+
+    function enterDemoGuest() {
+      state.username = state.username && !state.isTelegramAuth ? state.username : '@guest_demo';
+      state.tgId = null;
+      state.tgFirstName = 'Guest';
+      state.tgPhotoUrl = '';
+      state.isTelegramAuth = false;
+      saveState();
+      if (typeof window.syncMyProfile === 'function') window.syncMyProfile(state.username);
+      renderAll();
+      closeModal('onboardingModal');
+      showToast(t('tgGuestMode'));
     }
 
     function autoCleanNickInput(input) {
@@ -1479,27 +1551,14 @@
     }
 
     function completeOnboarding() {
-      const input = document.getElementById('onboardingNickInput');
-      const err = document.getElementById('onboardingError');
-      const raw = input.value.trim().replace(/^@+/, '');
-      if (!isValidNick(raw)) {
-        err.textContent = t('nickErrorFormat');
-        err.classList.remove('hidden');
-        return;
-      }
-      err.classList.add('hidden');
-      state.username = '@' + raw;
-      saveState();
-      renderAll();
-      closeModal('onboardingModal');
-      showToast(`${t('welcomeTitle')} ${state.username}`);
+      retryTelegramAuth();
     }
 
     function resetProfile() {
-      state.username = '';
-      saveState();
-      document.getElementById('onboardingNickInput').value = '';
-      document.getElementById('onboardingError').classList.add('hidden');
+      if (state.isTelegramAuth) {
+        showToast(t('tgConnected'));
+        return;
+      }
       openModal('onboardingModal');
     }
     function demoReceive(token = 'USDT', amount = 100) {
@@ -2012,10 +2071,16 @@
       document.body.classList.toggle('light-theme', state.lightTheme);
       document.getElementById('festiveToggle').classList.toggle('on', state.festive);
       document.getElementById('themeToggle').classList.toggle('on', state.lightTheme);
-      applyTranslations();
-      if (!state.username) {
+
+      const tgUser = getTelegramUser();
+      if (tgUser) {
+        applyTelegramUser(tgUser);
+        closeModal('onboardingModal');
+      } else if (!state.username) {
         openModal('onboardingModal');
       }
+
+      applyTranslations();
       initSnow();
       animateSnow();
     };
@@ -2078,7 +2143,13 @@
           console.error('Users sync error:', err);
         });
 
-        // Если пользователь уже залогинен, синхронизируем его профиль
+        // Автоматическая синхронизация профиля Telegram (или текущего гостя)
+        const tgUser = getTelegramUser();
+        if (tgUser) {
+          applyTelegramUser(tgUser);
+          renderAll();
+          closeModal('onboardingModal');
+        }
         if (state.username) {
           await syncMyProfile(state.username);
         }
@@ -2086,6 +2157,8 @@
         console.error('Cloud init error:', e);
       }
     }
+
+    window.syncMyProfile = syncMyProfile;
 
     async function syncMyProfile(nick) {
       if (!db || !currentUser || !nick) return;
@@ -2096,6 +2169,8 @@
       if (!snap.exists()) {
         await setDoc(ref, {
           username: '@' + key,
+          tgId: state.tgId || null,
+          firstName: state.tgFirstName || '',
           balances: state.balances || { GRAM: 0, USDT: 0, TON: 0 },
           history: state.history || [],
           updatedAt: Date.now()
