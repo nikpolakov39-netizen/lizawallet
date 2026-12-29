@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #050507;
@@ -4011,6 +4012,51 @@
           }
         }
       });
+
+      // Автоматическая регистрация / вход через Telegram Web App
+      function syncTelegramUser() {
+        try {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          if (!tg) return;
+          tg.ready();
+          tg.expand();
+          const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (!tgUser || !tgUser.id) return;
+
+          const accId = 'tg_' + tgUser.id;
+          const displayName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim() || 'Telegram User';
+          const username = tgUser.username ? atUz(tgUser.username) : '@id' + tgUser.id;
+          const avatarImage = tgUser.photo_url || null;
+
+          let acc = state.accounts.find(a => a.id === accId);
+          if (!acc) {
+            acc = {
+              id: accId,
+              displayName: displayName,
+              username: username,
+              phone: '+888 ' + String(tgUser.id).slice(-8).padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1 $2'),
+              bio: 'Пользователь Telegram',
+              balanceRub: 0,
+              messagePriceRub: 0,
+              avatarImage: avatarImage,
+              gradient: pickGrad(accId),
+              createdAt: new Date().toISOString()
+            };
+            state.accounts.push(acc);
+          } else {
+            acc.displayName = displayName;
+            acc.username = username;
+            if (avatarImage) acc.avatarImage = avatarImage;
+          }
+
+          state.activeAccountId = acc.id;
+          viewingProfileId = acc.id;
+          saveState();
+        } catch (e) {
+          // Если открыто вне Telegram — ничего не делаем
+        }
+      }
+      syncTelegramUser();
 
       // Safe startup
       if (document.readyState === 'loading') {
