@@ -52,7 +52,7 @@
             overscroll-behavior: none;
         }
 
-        button, input, textarea {
+        button, input, textarea, select {
             font: inherit;
             color: inherit;
             background: none;
@@ -1620,21 +1620,21 @@
                     </div>
                 </div>
 
-                <!-- Провайдеры ИИ: Gemini (я) + DeepSeek + Оба -->
+                <!-- Провайдеры ИИ: Gemini + GigaChat + Оба -->
                 <div class="hairline-t" style="padding-top:14px;display:flex;flex-direction:column;gap:10px;">
                     <div>
                         <span class="form-label" style="margin-bottom:8px;">Провайдер ИИ</span>
                         <div class="flex flex-wrap" style="gap:6px;">
-                            <button type="button" class="chip" data-aip="gemini" onclick="app.setAiProvider('gemini')">Gemini (я)</button>
-                            <button type="button" class="chip" data-aip="deepseek" onclick="app.setAiProvider('deepseek')">DeepSeek</button>
-                            <button type="button" class="chip" data-aip="both" onclick="app.setAiProvider('both')">Оба (Gemini + DeepSeek)</button>
+                            <button type="button" class="chip" data-aip="gemini" onclick="app.setAiProvider('gemini')">Gemini</button>
+                            <button type="button" class="chip" data-aip="gigachat" onclick="app.setAiProvider('gigachat')">GigaChat</button>
+                            <button type="button" class="chip" data-aip="both" onclick="app.setAiProvider('both')">Оба (Gemini + GigaChat)</button>
                         </div>
                     </div>
 
                     <!-- Карточка Gemini -->
                     <div class="ai-provider-card">
                         <div class="ai-provider-head">
-                            <span class="ai-provider-title">Gemini (я)</span>
+                            <span class="ai-provider-title">Gemini</span>
                             <button type="button" class="chip" style="padding:5px 10px;" onclick="app.testProviderConnection('gemini')">Проверить подключение</button>
                         </div>
                         <div class="flex items-center" style="gap:8px;">
@@ -1650,27 +1650,36 @@
                         <div id="geminiTestStatus" class="ai-status-text"></div>
                     </div>
 
-                    <!-- Карточка DeepSeek -->
+                    <!-- Карточка GigaChat -->
                     <div class="ai-provider-card">
                         <div class="ai-provider-head">
-                            <span class="ai-provider-title">DeepSeek</span>
-                            <button type="button" class="chip" style="padding:5px 10px;" onclick="app.testProviderConnection('deepseek')">Проверить подключение</button>
+                            <span class="ai-provider-title">GigaChat (Сбер)</span>
+                            <button type="button" class="chip" style="padding:5px 10px;" onclick="app.testProviderConnection('gigachat')">Проверить подключение</button>
                         </div>
                         <div class="flex items-center" style="gap:8px;">
-                            <input id="setDeepSeekKey" class="field" type="password" placeholder="sk-... (ключ DeepSeek)" style="font-size:13px;padding:10px 12px;">
-                            <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="app.toggleKeyVisibility('setDeepSeekKey')" aria-label="Показать ключ DeepSeek">
+                            <input id="setGigaChatKey" class="field" type="password" placeholder="Auth Key / Credentials (Base64 или ключ)" style="font-size:13px;padding:10px 12px;">
+                            <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="app.toggleKeyVisibility('setGigaChatKey')" aria-label="Показать ключ GigaChat">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
                             </button>
                         </div>
-                        <input id="setDeepSeekModel" class="field" type="text" placeholder="deepseek-chat" style="font-size:12.5px;padding:9px 12px;">
-                        <div id="deepseekTestStatus" class="ai-status-text"></div>
+                        <div class="flex" style="gap:8px;">
+                            <select id="setGigaChatScope" class="field flex-1" style="font-size:12.5px;padding:9px 10px;">
+                                <option value="GIGACHAT_API_PERS">GIGACHAT_API_PERS</option>
+                                <option value="GIGACHAT_API_CORP">GIGACHAT_API_CORP</option>
+                                <option value="GIGACHAT_API_B2B">GIGACHAT_API_B2B</option>
+                            </select>
+                            <input id="setGigaChatModel" class="field flex-1" type="text" placeholder="GigaChat-2-Max" style="font-size:12.5px;padding:9px 12px;">
+                        </div>
+                        <input id="setGigaChatTokenUrl" class="field" type="text" placeholder="https://ngw.devices.sberbank.ru:9443/api/v2/oauth" style="font-size:12px;padding:8px 12px;">
+                        <input id="setGigaChatChatUrl" class="field" type="text" placeholder="https://gigachat.devices.sberbank.ru/api/v1/chat/completions" style="font-size:12px;padding:8px 12px;">
+                        <div id="gigachatTestStatus" class="ai-status-text"></div>
                     </div>
 
                     <div id="aiFallbackHint" style="font-size:11px;color:var(--app-muted);line-height:1.35;">
-                        При ошибке, лимите или CORS один провайдер автоматически подхватит другой; если ключей нет — сработает локальный движок.
+                        При ошибке, лимите, CORS или отсутствии ключа один провайдер автоматически подхватит другой; если ключей нет — сработает локальный движок фраз.
                     </div>
 
                     <div style="margin-top:4px;padding:10px 12px;border-radius:12px;background:var(--app-surface-2);border:1px solid var(--app-hairline);">
@@ -1724,13 +1733,18 @@
             const AI_PROVIDER_STORAGE = 'tg_blackfeed_ai_provider';
             const GEMINI_KEY_STORAGE = 'tg_blackfeed_gemini_key';
             const GEMINI_MODEL_STORAGE = 'tg_blackfeed_gemini_model';
-            const DEEPSEEK_KEY_STORAGE = 'tg_blackfeed_deepseek_key';
-            const DEEPSEEK_MODEL_STORAGE = 'tg_blackfeed_deepseek_model';
+            const GIGACHAT_KEY_STORAGE = 'tg_blackfeed_gigachat_key';
+            const GIGACHAT_SCOPE_STORAGE = 'tg_blackfeed_gigachat_scope';
+            const GIGACHAT_MODEL_STORAGE = 'tg_blackfeed_gigachat_model';
+            const GIGACHAT_TOKEN_URL_STORAGE = 'tg_blackfeed_gigachat_token_url';
+            const GIGACHAT_CHAT_URL_STORAGE = 'tg_blackfeed_gigachat_chat_url';
             const AI_PROMPT_STORAGE = 'tg_blackfeed_ai_prompt';
 
             const DEFAULT_GEMINI_MODEL = 'gemini-3-flash-preview';
-            const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
-            const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
+            const DEFAULT_GIGACHAT_SCOPE = 'GIGACHAT_API_PERS';
+            const DEFAULT_GIGACHAT_MODEL = 'GigaChat-2-Max';
+            const DEFAULT_GIGACHAT_TOKEN_URL = 'https://ngw.devices.sberbank.ru:9443/api/v2/oauth';
+            const DEFAULT_GIGACHAT_CHAT_URL = 'https://gigachat.devices.sberbank.ru/api/v1/chat/completions';
             const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 МБ
 
             // Единый жёсткий промт, который ВСЕГДА подмешивается ко всем запросам ИИ
@@ -2020,7 +2034,20 @@
                 }
             }
 
-            /* === Настройки и вызовы ИИ (Gemini + DeepSeek + фолбэк) === */
+            function generateRqUid() {
+                try {
+                    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                        return window.crypto.randomUUID();
+                    }
+                } catch (e) {}
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                    const r = Math.floor(Math.random() * 16);
+                    const v = c === 'x' ? r : ((r & 0x3) | 0x8);
+                    return v.toString(16);
+                });
+            }
+
+            /* === Настройки и вызовы ИИ (Gemini + GigaChat + фолбэк) === */
             function readStorage(key, fallback) {
                 try {
                     const v = localStorage.getItem(key);
@@ -2036,14 +2063,78 @@
             }
 
             function getAiConfig() {
-                const rawProvider = readStorage(AI_PROVIDER_STORAGE, 'gemini');
-                const provider = ['gemini', 'deepseek', 'both'].includes(rawProvider) ? rawProvider : 'gemini';
+                const rawProvider = readStorage(AI_PROVIDER_STORAGE, 'both');
+                const provider = ['gemini', 'gigachat', 'both'].includes(rawProvider) ? rawProvider : 'both';
                 const geminiKey = readStorage(GEMINI_KEY_STORAGE, '').trim();
                 const geminiModel = (readStorage(GEMINI_MODEL_STORAGE, DEFAULT_GEMINI_MODEL) || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
-                const deepseekKey = readStorage(DEEPSEEK_KEY_STORAGE, '').trim();
-                const deepseekModel = (readStorage(DEEPSEEK_MODEL_STORAGE, DEFAULT_DEEPSEEK_MODEL) || DEFAULT_DEEPSEEK_MODEL).trim() || DEFAULT_DEEPSEEK_MODEL;
+                const gigachatKey = readStorage(GIGACHAT_KEY_STORAGE, '').trim();
+                const gigachatScope = (readStorage(GIGACHAT_SCOPE_STORAGE, DEFAULT_GIGACHAT_SCOPE) || DEFAULT_GIGACHAT_SCOPE).trim() || DEFAULT_GIGACHAT_SCOPE;
+                const gigachatModel = (readStorage(GIGACHAT_MODEL_STORAGE, DEFAULT_GIGACHAT_MODEL) || DEFAULT_GIGACHAT_MODEL).trim() || DEFAULT_GIGACHAT_MODEL;
+                const gigachatTokenUrl = (readStorage(GIGACHAT_TOKEN_URL_STORAGE, DEFAULT_GIGACHAT_TOKEN_URL) || DEFAULT_GIGACHAT_TOKEN_URL).trim() || DEFAULT_GIGACHAT_TOKEN_URL;
+                const gigachatChatUrl = (readStorage(GIGACHAT_CHAT_URL_STORAGE, DEFAULT_GIGACHAT_CHAT_URL) || DEFAULT_GIGACHAT_CHAT_URL).trim() || DEFAULT_GIGACHAT_CHAT_URL;
                 const customPrompt = readStorage(AI_PROMPT_STORAGE, '').trim();
-                return { provider, geminiKey, geminiModel, deepseekKey, deepseekModel, customPrompt };
+                return {
+                    provider,
+                    geminiKey,
+                    geminiModel,
+                    gigachatKey,
+                    gigachatScope,
+                    gigachatModel,
+                    gigachatTokenUrl,
+                    gigachatChatUrl,
+                    customPrompt
+                };
+            }
+
+            let gigaTokenCache = { token: '', expiresAt: 0, fingerprint: '' };
+
+            function getGigaFingerprint(cfg) {
+                return `${cfg.gigachatKey}::${cfg.gigachatScope}::${cfg.gigachatTokenUrl}`;
+            }
+
+            async function getGigaAccessToken(cfg, forceRefresh) {
+                const rawKey = String(cfg.gigachatKey || '').trim();
+                if (!rawKey) throw new Error('Не задан Auth Key для GigaChat');
+
+                // Если пользователь вставил готовый Bearer-токен, используем его напрямую
+                if (/^bearer\s+/i.test(rawKey)) {
+                    return rawKey.replace(/^bearer\s+/i, '').trim();
+                }
+
+                const authKey = rawKey.replace(/^basic\s+/i, '').trim();
+                const fp = getGigaFingerprint(cfg);
+                const now = Date.now();
+                if (!forceRefresh && gigaTokenCache.token && gigaTokenCache.fingerprint === fp && gigaTokenCache.expiresAt - now > 60000) {
+                    return gigaTokenCache.token;
+                }
+
+                const body = new URLSearchParams({ scope: cfg.gigachatScope || DEFAULT_GIGACHAT_SCOPE }).toString();
+                const res = await fetchWithBackoff(cfg.gigachatTokenUrl || DEFAULT_GIGACHAT_TOKEN_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Accept': 'application/json',
+                        'RqUID': generateRqUid(),
+                        'Authorization': `Basic ${authKey}`
+                    },
+                    body
+                }, 1);
+
+                if (!res || !res.ok) {
+                    const errText = await res.text().catch(() => '');
+                    throw new Error(`OAuth HTTP ${res ? res.status : 0}${errText ? `: ${errText.slice(0, 120)}` : ''}`);
+                }
+
+                const data = await res.json();
+                const token = data?.access_token || data?.tok || '';
+                if (!token) throw new Error('В ответе OAuth нет access_token');
+
+                const expiresAtMs = typeof data?.expires_at === 'number'
+                    ? (data.expires_at > 1e12 ? data.expires_at : data.expires_at * 1000)
+                    : (now + 25 * 60 * 1000);
+
+                gigaTokenCache = { token, expiresAt: expiresAtMs, fingerprint: fp };
+                return token;
             }
 
             function buildSystemPrompt(systemPrompt, customPrompt) {
@@ -2092,27 +2183,37 @@
                 }
             }
 
-            async function callDeepSeekProvider(systemPrompt, userPrompt, cfg) {
-                if (!cfg.deepseekKey) return null;
-                const model = cfg.deepseekModel || DEFAULT_DEEPSEEK_MODEL;
-                const payload = {
-                    model,
-                    messages: [
-                        { role: 'system', content: buildSystemPrompt(systemPrompt, cfg.customPrompt) },
-                        { role: 'user', content: userPrompt }
-                    ],
-                    temperature: 1.12,
-                    response_format: { type: 'json_object' }
-                };
+            async function callGigaChatProvider(systemPrompt, userPrompt, cfg) {
+                if (!cfg.gigachatKey) return null;
+                const model = cfg.gigachatModel || DEFAULT_GIGACHAT_MODEL;
+                const chatUrl = cfg.gigachatChatUrl || DEFAULT_GIGACHAT_CHAT_URL;
+                const sysContent = buildSystemPrompt(systemPrompt, cfg.customPrompt);
+
+                const runChat = async (accessToken) => fetchWithBackoff(chatUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'RqUID': generateRqUid(),
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({
+                        model,
+                        messages: [
+                            { role: 'system', content: sysContent },
+                            { role: 'user', content: userPrompt }
+                        ],
+                        temperature: 1.12
+                    })
+                }, 1);
+
                 try {
-                    const res = await fetchWithBackoff(DEEPSEEK_API_URL, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${cfg.deepseekKey}`
-                        },
-                        body: JSON.stringify(payload)
-                    }, 1);
+                    let token = await getGigaAccessToken(cfg, false);
+                    let res = await runChat(token);
+                    if (res && res.status === 401) {
+                        token = await getGigaAccessToken(cfg, true);
+                        res = await runChat(token);
+                    }
                     if (!res || !res.ok) return null;
                     const data = await res.json();
                     const text = data?.choices?.[0]?.message?.content;
@@ -2123,25 +2224,25 @@
             }
 
             /**
-             * Универсальный вызов ИИ с поддержкой gemini | deepseek | both
+             * Универсальный вызов ИИ с поддержкой gemini | gigachat | both
              * и автоматическим фолбэком между провайдерами.
              */
             async function callAiJson(systemPrompt, userPrompt, options) {
                 const cfg = getAiConfig();
                 const opts = options || {};
                 const hasGemini = Boolean(cfg.geminiKey);
-                const hasDeepSeek = Boolean(cfg.deepseekKey);
-                if (!hasGemini && !hasDeepSeek) return null;
+                const hasGigaChat = Boolean(cfg.gigachatKey);
+                if (!hasGemini && !hasGigaChat) return null;
 
-                if (cfg.provider === 'both' && hasGemini && hasDeepSeek) {
-                    const preferDeepSeek = Boolean(opts.preferDeepSeek);
+                if (cfg.provider === 'both' && hasGemini && hasGigaChat) {
+                    const preferGiga = Boolean(opts.preferGigaChat);
                     const [firstRes, secondRes] = await Promise.all([
-                        preferDeepSeek
-                            ? callDeepSeekProvider(systemPrompt, userPrompt, cfg)
+                        preferGiga
+                            ? callGigaChatProvider(systemPrompt, userPrompt, cfg)
                             : callGeminiProvider(systemPrompt, userPrompt, cfg),
-                        preferDeepSeek
+                        preferGiga
                             ? callGeminiProvider(systemPrompt, userPrompt, cfg)
-                            : callDeepSeekProvider(systemPrompt, userPrompt, cfg)
+                            : callGigaChatProvider(systemPrompt, userPrompt, cfg)
                     ]);
                     if (opts.combineComments && firstRes && secondRes) {
                         const c1 = Array.isArray(firstRes.comments) ? firstRes.comments : [];
@@ -2149,8 +2250,8 @@
                         const merged = [];
                         const maxLen = Math.max(c1.length, c2.length);
                         for (let i = 0; i < maxLen; i++) {
-                            if (c1[i]) merged.push({ ...c1[i], _provider: preferDeepSeek ? 'deepseek' : 'gemini' });
-                            if (c2[i]) merged.push({ ...c2[i], _provider: preferDeepSeek ? 'gemini' : 'deepseek' });
+                            if (c1[i]) merged.push({ ...c1[i], _provider: preferGiga ? 'gigachat' : 'gemini' });
+                            if (c2[i]) merged.push({ ...c2[i], _provider: preferGiga ? 'gemini' : 'gigachat' });
                         }
                         return {
                             fate: firstRes.fate || secondRes.fate,
@@ -2160,24 +2261,24 @@
                     }
                     const primary = firstRes || secondRes;
                     if (primary) {
-                        primary._provider = firstRes ? (preferDeepSeek ? 'deepseek' : 'gemini') : (preferDeepSeek ? 'gemini' : 'deepseek');
+                        primary._provider = firstRes ? (preferGiga ? 'gigachat' : 'gemini') : (preferGiga ? 'gemini' : 'gigachat');
                         return primary;
                     }
                     return null;
                 }
 
-                const order = cfg.provider === 'deepseek'
-                    ? ['deepseek', 'gemini']
-                    : ['gemini', 'deepseek'];
+                const order = cfg.provider === 'gigachat'
+                    ? ['gigachat', 'gemini']
+                    : ['gemini', 'gigachat'];
 
                 for (const prov of order) {
                     if (prov === 'gemini' && hasGemini) {
                         const r = await callGeminiProvider(systemPrompt, userPrompt, cfg);
                         if (r) { r._provider = 'gemini'; return r; }
                     }
-                    if (prov === 'deepseek' && hasDeepSeek) {
-                        const r = await callDeepSeekProvider(systemPrompt, userPrompt, cfg);
-                        if (r) { r._provider = 'deepseek'; return r; }
+                    if (prov === 'gigachat' && hasGigaChat) {
+                        const r = await callGigaChatProvider(systemPrompt, userPrompt, cfg);
+                        if (r) { r._provider = 'gigachat'; return r; }
                     }
                 }
                 return null;
@@ -2479,7 +2580,7 @@
 
                     this.pendingAppBg = '#000000';
                     this.pendingAutoplay = true;
-                    this.pendingAiProvider = 'gemini';
+                    this.pendingAiProvider = 'both';
 
                     this.composeDraft = { mode: 'solid', c1: '#0a0a0c', c2: '#1e1b2e', textColor: 'auto', audioFile: null, trackName: '' };
 
@@ -3698,10 +3799,10 @@
                     let replyText = '';
 
                     const cfg = getAiConfig();
-                    if (cfg.geminiKey || cfg.deepseekKey) {
+                    if (cfg.geminiKey || cfg.gigachatKey) {
                         this.bothTurnCounter += 1;
                         const sys = `Ты ${ch.name} (${ch.handle}), обычный подросток в личке. О себе: "${ch.bio}". Стиль: ${ch.style}, отношение к собеседнику: ${ch.affinity} (от -100 до +100). Ответь коротко (1-2 предложения), со сленгом, по смыслу сообщения, можно с сарказмом или грубовато если бесит. Верни строго JSON: {"reply": "текст"}.`;
-                        const res = await callAiJson(sys, `История переписки:\n${history}\n\nОтветь на последнее сообщение: "${userText}"`, { preferDeepSeek: (this.bothTurnCounter % 2) === 1 });
+                        const res = await callAiJson(sys, `История переписки:\n${history}\n\nОтветь на последнее сообщение: "${userText}"`, { preferGigaChat: (this.bothTurnCounter % 2) === 1 });
                         if (res && typeof res.reply === 'string' && res.reply.trim()) {
                             replyText = this.applyCharStyle(ch, this.stripEmojis(res.reply.trim()));
                         }
@@ -3756,7 +3857,7 @@
                 }
 
                 setAiProvider(provider) {
-                    if (!['gemini', 'deepseek', 'both'].includes(provider)) return;
+                    if (!['gemini', 'gigachat', 'both'].includes(provider)) return;
                     this.pendingAiProvider = provider;
                     document.querySelectorAll('#settingsModal .chip[data-aip]').forEach(btn => {
                         btn.classList.toggle('active', btn.getAttribute('data-aip') === provider);
@@ -3782,19 +3883,22 @@
                     gk.type = 'password';
                     document.getElementById('setGeminiModel').value = cfg.geminiModel;
 
-                    const dk = document.getElementById('setDeepSeekKey');
-                    dk.value = cfg.deepseekKey;
-                    dk.type = 'password';
-                    document.getElementById('setDeepSeekModel').value = cfg.deepseekModel;
+                    const gck = document.getElementById('setGigaChatKey');
+                    gck.value = cfg.gigachatKey;
+                    gck.type = 'password';
+                    document.getElementById('setGigaChatScope').value = cfg.gigachatScope;
+                    document.getElementById('setGigaChatModel').value = cfg.gigachatModel;
+                    document.getElementById('setGigaChatTokenUrl').value = cfg.gigachatTokenUrl;
+                    document.getElementById('setGigaChatChatUrl').value = cfg.gigachatChatUrl;
 
                     document.getElementById('setAiPrompt').value = cfg.customPrompt;
 
                     const gStatus = document.getElementById('geminiTestStatus');
-                    const dStatus = document.getElementById('deepseekTestStatus');
+                    const gcStatus = document.getElementById('gigachatTestStatus');
                     gStatus.className = 'ai-status-text';
-                    dStatus.className = 'ai-status-text';
+                    gcStatus.className = 'ai-status-text';
                     gStatus.textContent = cfg.geminiKey ? 'Ключ сохранён локально' : 'Ключ не задан (фолбэк активен)';
-                    dStatus.textContent = cfg.deepseekKey ? 'Ключ сохранён локально' : 'Ключ не задан (фолбэк активен)';
+                    gcStatus.textContent = cfg.gigachatKey ? 'Auth Key сохранён локально (токен кэшируется)' : 'Auth Key не задан (фолбэк активен)';
 
                     this.renderSettingsTgCard();
                     document.getElementById('settingsModal').classList.remove('hidden');
@@ -3831,21 +3935,20 @@
 
                 async testProviderConnection(provider) {
                     const isGemini = provider === 'gemini';
-                    const statusEl = document.getElementById(isGemini ? 'geminiTestStatus' : 'deepseekTestStatus');
-                    const keyInput = document.getElementById(isGemini ? 'setGeminiKey' : 'setDeepSeekKey');
-                    const modelInput = document.getElementById(isGemini ? 'setGeminiModel' : 'setDeepSeekModel');
-                    const key = (keyInput?.value || '').trim();
-                    const model = (modelInput?.value || '').trim() || (isGemini ? DEFAULT_GEMINI_MODEL : DEFAULT_DEEPSEEK_MODEL);
+                    const statusEl = document.getElementById(isGemini ? 'geminiTestStatus' : 'gigachatTestStatus');
                     if (!statusEl) return;
-                    if (!key) {
-                        statusEl.className = 'ai-status-text ai-status-err';
-                        statusEl.textContent = 'Сначала вставь API ключ.';
-                        return;
-                    }
-                    statusEl.className = 'ai-status-text';
-                    statusEl.textContent = `Проверяю ${isGemini ? 'Gemini' : 'DeepSeek'}...`;
-                    try {
-                        if (isGemini) {
+
+                    if (isGemini) {
+                        const key = (document.getElementById('setGeminiKey')?.value || '').trim();
+                        const model = (document.getElementById('setGeminiModel')?.value || '').trim() || DEFAULT_GEMINI_MODEL;
+                        if (!key) {
+                            statusEl.className = 'ai-status-text ai-status-err';
+                            statusEl.textContent = 'Сначала вставь API ключ Gemini.';
+                            return;
+                        }
+                        statusEl.className = 'ai-status-text';
+                        statusEl.textContent = 'Проверяю Gemini...';
+                        try {
                             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
                             const res = await fetch(url, {
                                 method: 'POST',
@@ -3858,25 +3961,58 @@
                                 statusEl.textContent = `Ошибка: ${err?.error?.message || `HTTP ${res.status}`}`;
                                 return;
                             }
-                        } else {
-                            const res = await fetch(DEEPSEEK_API_URL, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
-                                body: JSON.stringify({ model, messages: [{ role: 'user', content: 'ok' }], max_tokens: 8 })
-                            });
-                            if (!res.ok) {
-                                const err = await res.json().catch(() => ({}));
-                                statusEl.className = 'ai-status-text ai-status-err';
-                                statusEl.textContent = `Ошибка: ${err?.error?.message || `HTTP ${res.status}`}`;
-                                return;
-                            }
+                            statusEl.className = 'ai-status-text ai-status-ok';
+                            statusEl.textContent = 'Подключено! Ответ получен.';
+                            tgBridge.haptic('success');
+                        } catch (e) {
+                            statusEl.className = 'ai-status-text ai-status-err';
+                            statusEl.textContent = 'Сеть / CORS / лимит — при запросах сработает фолбэк.';
+                        }
+                        return;
+                    }
+
+                    const cfg = {
+                        gigachatKey: (document.getElementById('setGigaChatKey')?.value || '').trim(),
+                        gigachatScope: (document.getElementById('setGigaChatScope')?.value || '').trim() || DEFAULT_GIGACHAT_SCOPE,
+                        gigachatModel: (document.getElementById('setGigaChatModel')?.value || '').trim() || DEFAULT_GIGACHAT_MODEL,
+                        gigachatTokenUrl: (document.getElementById('setGigaChatTokenUrl')?.value || '').trim() || DEFAULT_GIGACHAT_TOKEN_URL,
+                        gigachatChatUrl: (document.getElementById('setGigaChatChatUrl')?.value || '').trim() || DEFAULT_GIGACHAT_CHAT_URL
+                    };
+                    if (!cfg.gigachatKey) {
+                        statusEl.className = 'ai-status-text ai-status-err';
+                        statusEl.textContent = 'Сначала вставь Auth Key / Credentials для GigaChat.';
+                        return;
+                    }
+                    statusEl.className = 'ai-status-text';
+                    statusEl.textContent = 'Запрашиваю access_token и проверяю GigaChat...';
+                    try {
+                        const token = await getGigaAccessToken(cfg, true);
+                        const res = await fetch(cfg.gigachatChatUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'RqUID': generateRqUid(),
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                model: cfg.gigachatModel,
+                                messages: [{ role: 'user', content: 'ok' }],
+                                max_tokens: 8
+                            })
+                        });
+                        if (!res.ok) {
+                            const errText = await res.text().catch(() => '');
+                            statusEl.className = 'ai-status-text ai-status-err';
+                            statusEl.textContent = `Ошибка чата HTTP ${res.status}${errText ? `: ${errText.slice(0, 90)}` : ''}`;
+                            return;
                         }
                         statusEl.className = 'ai-status-text ai-status-ok';
-                        statusEl.textContent = 'Подключено! Ответ получен.';
+                        statusEl.textContent = 'Подключено! Токен получен и кэширован.';
                         tgBridge.haptic('success');
                     } catch (e) {
                         statusEl.className = 'ai-status-text ai-status-err';
-                        statusEl.textContent = 'Сеть / CORS / лимит — при запросах сработает фолбэк.';
+                        statusEl.textContent = `CORS / TLS / сеть: ${e && e.message ? e.message : 'ошибка'}. Укажи прокси-URL для OAuth и чата.`;
                     }
                 }
 
@@ -3889,9 +4025,13 @@
                     writeStorage(AI_PROVIDER_STORAGE, this.pendingAiProvider);
                     writeStorage(GEMINI_KEY_STORAGE, document.getElementById('setGeminiKey').value.trim());
                     writeStorage(GEMINI_MODEL_STORAGE, document.getElementById('setGeminiModel').value.trim() || DEFAULT_GEMINI_MODEL);
-                    writeStorage(DEEPSEEK_KEY_STORAGE, document.getElementById('setDeepSeekKey').value.trim());
-                    writeStorage(DEEPSEEK_MODEL_STORAGE, document.getElementById('setDeepSeekModel').value.trim() || DEFAULT_DEEPSEEK_MODEL);
+                    writeStorage(GIGACHAT_KEY_STORAGE, document.getElementById('setGigaChatKey').value.trim());
+                    writeStorage(GIGACHAT_SCOPE_STORAGE, document.getElementById('setGigaChatScope').value.trim() || DEFAULT_GIGACHAT_SCOPE);
+                    writeStorage(GIGACHAT_MODEL_STORAGE, document.getElementById('setGigaChatModel').value.trim() || DEFAULT_GIGACHAT_MODEL);
+                    writeStorage(GIGACHAT_TOKEN_URL_STORAGE, document.getElementById('setGigaChatTokenUrl').value.trim() || DEFAULT_GIGACHAT_TOKEN_URL);
+                    writeStorage(GIGACHAT_CHAT_URL_STORAGE, document.getElementById('setGigaChatChatUrl').value.trim() || DEFAULT_GIGACHAT_CHAT_URL);
                     writeStorage(AI_PROMPT_STORAGE, document.getElementById('setAiPrompt').value.trim());
+                    gigaTokenCache = { token: '', expiresAt: 0, fingerprint: '' };
 
                     this.state.appBg = normalizeHex(this.pendingAppBg, '#000000');
                     this.state.autoplayAudio = Boolean(this.pendingAutoplay);
@@ -4147,10 +4287,10 @@
                     return Math.min(44, 18 + Math.round(Math.sqrt(v - 3500) * 0.12));
                 }
 
-                /* === Пакетная генерация комментариев (Gemini + DeepSeek + фолбэк) === */
+                /* === Пакетная генерация комментариев (Gemini + GigaChat + фолбэк) === */
                 async fetchAiCommentBatch(post, count) {
                     const cfg = getAiConfig();
-                    if (!post || (!cfg.geminiKey && !cfg.deepseekKey)) return false;
+                    if (!post || (!cfg.geminiKey && !cfg.gigachatKey)) return false;
                     if (this.fetchingCommentPostIds.has(post.id)) return false;
                     this.fetchingCommentPostIds.add(post.id);
                     try {
@@ -4171,7 +4311,7 @@
 
                         const res = await callAiJson(sys, usr, {
                             combineComments: cfg.provider === 'both',
-                            preferDeepSeek: (this.bothTurnCounter % 2) === 1
+                            preferGigaChat: (this.bothTurnCounter % 2) === 1
                         });
                         const livePost = this.state.posts.find(p => p.id === post.id);
                         if (!livePost || !res || typeof res !== 'object') return false;
@@ -4225,7 +4365,7 @@
                     const post = this.state.posts.find(p => p.id === postId);
                     if (!post) return;
                     const cfg = getAiConfig();
-                    if (cfg.geminiKey || cfg.deepseekKey) this.fetchAiCommentBatch(post, cfg.provider === 'both' ? 5 : 8);
+                    if (cfg.geminiKey || cfg.gigachatKey) this.fetchAiCommentBatch(post, cfg.provider === 'both' ? 5 : 8);
                     setTimeout(() => { this.stepPostSimulation(postId); }, 1800);
                 }
 
@@ -4261,7 +4401,7 @@
                             }
                         }
                         const cfg = getAiConfig();
-                        if ((cfg.geminiKey || cfg.deepseekKey) && (!post.aiCommentQueue || post.aiCommentQueue.length < 3) && post.comments.length < desiredComments) {
+                        if ((cfg.geminiKey || cfg.gigachatKey) && (!post.aiCommentQueue || post.aiCommentQueue.length < 3) && post.comments.length < desiredComments) {
                             this.fetchAiCommentBatch(post, 5);
                         }
                     }
@@ -4299,10 +4439,10 @@
                     if (!ch || !post) return;
                     let replyText = '';
                     const cfg = getAiConfig();
-                    if (cfg.geminiKey || cfg.deepseekKey) {
+                    if (cfg.geminiKey || cfg.gigachatKey) {
                         this.bothTurnCounter += 1;
                         const sys = `Ты ${ch.name} (${ch.handle}), подросток в комментах. Стиль: ${ch.style}, отношение: ${ch.affinity}. Ответь коротко (1 предложение) на коммент пользователя, без бот-клише и без эмодзи. Верни строго JSON: {"reply":"..."}`;
-                        const res = await callAiJson(sys, `Пост: "${post.text}"\nКоммент пользователя: "${userCommentText}"`, { preferDeepSeek: (this.bothTurnCounter % 2) === 1 });
+                        const res = await callAiJson(sys, `Пост: "${post.text}"\nКоммент пользователя: "${userCommentText}"`, { preferGigaChat: (this.bothTurnCounter % 2) === 1 });
                         if (res && typeof res.reply === 'string' && res.reply.trim()) replyText = this.applyCharStyle(ch, res.reply.trim());
                     }
                     if (!replyText) {
